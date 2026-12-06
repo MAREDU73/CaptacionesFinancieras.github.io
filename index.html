@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carátula - Sistema de Análisis Financiero ASFI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-6px) scale(1.01); }
+        }
+        .animate-float {
+            animation: floatSlow 5s ease-in-out infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.05); }
+        }
+        .animate-glow {
+            animation: pulseGlow 6s ease-in-out infinite;
+        }
+        @keyframes shimmerText {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .animate-shimmer-text {
+            background-size: 200% auto;
+            animation: shimmerText 6s ease infinite;
+        }
+        @keyframes fadeUpIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .reveal-item {
+            opacity: 0;
+            animation: fadeUpIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .bg-grid-pattern {
+            background-image: linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+            background-size: 42px 42px;
+        }
+        .member-card {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .member-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(240px circle at var(--x, 50%) var(--y, 50%), rgba(16, 185, 129, 0.14), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .member-card:hover::before {
+            opacity: 1;
+        }
+        .member-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.2);
+        }
+        .btn-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-shine::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -75%;
+            width: 50%;
+            height: 200%;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.25), transparent);
+            transform: rotate(25deg);
+            transition: left 0.6s ease;
+        }
+        .btn-shine:hover::after {
+            left: 130%;
+        }
+        @keyframes floatTicker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-ticker {
+            display: inline-flex;
+            white-space: nowrap;
+            animation: floatTicker 25s linear infinite;
+        }
+        .animate-ticker:hover {
+            animation-play-state: paused;
+        }
+        .glass-panel {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(30, 27, 75, 0.75) 100%);
+            backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 text-white min-h-screen flex flex-col justify-between relative overflow-x-hidden selection:bg-emerald-500 selection:text-slate-950">
+
+    <!-- Patrón de cuadrícula financiera y partículas -->
+    <div class="fixed inset-0 bg-grid-pattern pointer-events-none"></div>
+    <canvas id="particlesCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- Círculos de luz animados de fondo -->
+    <div class="fixed top-0 left-1/4 w-[300px] sm:w-[600px] h-[300px] sm:h-[600px] bg-emerald-600/10 rounded-full blur-[120px] sm:blur-[140px] animate-glow pointer-events-none"></div>
+    <div class="fixed bottom-1/4 right-10 w-[300px] sm:w-[600px] h-[300px] sm:h-[600px] bg-blue-600/10 rounded-full blur-[120px] sm:blur-[140px] animate-glow pointer-events-none" style="animation-delay: 3s;"></div>
+
+    <!-- HEADER / NAV RESPONSIVO -->
+    <div class="w-full px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 relative z-20 reveal-item" style="animation-delay: 0.05s;">
+        <header class="max-w-7xl mx-auto bg-slate-900/90 backdrop-blur-md border border-slate-800 rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3.5 sm:py-4 shadow-2xl flex flex-col lg:flex-row justify-between items-center gap-3.5 sm:gap-4">
+            <div class="flex items-center space-x-3 text-center sm:text-left w-full lg:w-auto justify-center sm:justify-start">
+                <div class="bg-emerald-500/20 p-2 sm:p-2.5 rounded-xl sm:rounded-2xl border border-emerald-400/30 shadow-lg shrink-0">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6 text-emerald-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider sm:tracking-widest text-emerald-400 block truncate">Universidad Mayor de San Andrés</span>
+                    <span class="text-[10px] sm:text-[11px] text-slate-300 font-medium block truncate">Facultad de Ciencias Económicas y Financieras</span>
+                </div>
+            </div>
+
+            <!-- Navegación adaptable a celular (2 columnas en móvil muy pequeño, flex wrap en tablet/desktop) -->
+            <nav class="grid grid-cols-2 sm:flex sm:flex-wrap justify-center items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-semibold w-full lg:w-auto">
+                <a href="index.html" class="px-3 py-2 rounded-xl bg-emerald-600 text-white shadow-md text-center transition">Carátula</a>
+                <a href="analisis_vertical.html" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 transition text-slate-300 hover:text-white border border-slate-700 text-center">Análisis Vertical</a>
+                <a href="analisis_horizontal.html" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 transition text-slate-300 hover:text-white border border-slate-700 text-center">Análisis Horizontal</a>
+                <a href="multibanco.html" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 transition text-slate-300 hover:text-white border border-slate-700 text-center">Multi-Banco</a>
+                <a href="simulador.html" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 transition text-slate-300 hover:text-white border border-slate-700 text-center">Simulador</a>
+                <a href="depositos.html" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 transition text-slate-300 hover:text-white border border-slate-700 text-center">Depósitos</a>
+            </nav>
+        </header>
+    </div>
+
+    <!-- CARÁTULA PRINCIPAL -->
+    <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 text-center space-y-6 sm:space-y-8 relative z-10">
+        <div class="inline-flex items-center gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] sm:text-xs font-bold tracking-wider uppercase animate-float shadow-xl shadow-emerald-500/10 max-w-full reveal-item" style="animation-delay: 0.15s;">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
+            <span class="truncate">Sistema Financiero</span>
+        </div>
+
+        <h1 class="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight leading-tight drop-shadow-md px-1 reveal-item" style="animation-delay: 0.25s;">
+            Captaciones Financieras en las <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-200 to-blue-400 animate-shimmer-text">entidades de intermediación Financiera de Bolivia</span>
+        </h1>
+
+        <p class="text-slate-300 text-xs sm:text-base md:text-lg max-w-2xl mx-auto font-medium leading-relaxed px-2 reveal-item" style="animation-delay: 0.35s;">
+            Evaluación integral de los estados financieros del sistema de bancos múltiples bajo normativa contable y regulatoria de la Autoridad de Supervisión del Sistema Financiero.
+        </p>
+
+        <!-- TARJETA DE PRESENTACIÓN / DATOS ACADÉMICOS E INTEGRANTES CON EFECTO 3D PARALLAX -->
+        <div id="academicCard" class="glass-panel border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 max-w-4xl mx-auto shadow-2xl space-y-5 sm:space-y-6 text-left transition duration-300 reveal-item hover:shadow-emerald-500/10" style="animation-delay: 0.45s; transform-style: preserve-3d; perspective: 1000px;">
+            
+            <!-- Datos de la Universidad, Carrera y Materia -->
+            <div class="border-b border-slate-800 pb-4 sm:pb-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">
+                <div class="space-y-0.5">
+                    <p class="text-sm sm:text-base md:text-lg font-extrabold text-white">Universidad Mayor de San Andrés - UMSA</p>
+                    <p class="text-[11px] sm:text-xs text-emerald-400 font-bold uppercase tracking-wider">Carrera de Administración de Empresas</p>
+                    <p class="text-[11px] sm:text-xs text-slate-300 font-medium pt-0.5">Materia: Finanzas y Operaciones Bancarias</p>
+                </div>
+                <div class="sm:text-right bg-slate-950/50 sm:bg-transparent px-3 py-2 sm:p-0 rounded-xl border border-slate-800/80 sm:border-0 w-full sm:w-auto">
+                    <span class="text-[10px] font-extrabold uppercase tracking-widest text-blue-300 block">Docente a Cargo</span>
+                    <p class="text-xs sm:text-sm font-bold text-white">M.Sc. Hernán Alvarado Ralde</p>
+                    <p class="text-[11px] sm:text-xs text-emerald-300 font-semibold">Gestión Académica 2026</p>
+                </div>
+            </div>
+
+            <!-- Lista de Integrantes (Adaptable perfectamente de 1 a 2 y 3 columnas sin desbordes ni espacios desiguales) -->
+            <div>
+                <h4 class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-blue-300 mb-3 sm:mb-3.5 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-ping shrink-0"></span>
+                    Integrantes del Equipo de Trabajo
+                </h4>
+                <div id="membersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+                    <div class="member-card bg-slate-950/70 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border border-slate-800 flex items-center space-x-3 hover:bg-slate-800/90 hover:border-emerald-400/40">
+                        <div class="w-7 h-7 rounded-lg sm:rounded-xl bg-emerald-600/30 text-emerald-300 flex items-center justify-center font-bold text-[11px] shrink-0">01</div>
+                        <span class="text-xs font-semibold text-white leading-snug break-words">Blanco Limachi Noel Fernando</span>
+                    </div>
+                    <div class="member-card bg-slate-950/70 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border border-slate-800 flex items-center space-x-3 hover:bg-slate-800/90 hover:border-emerald-400/40">
+                        <div class="w-7 h-7 rounded-lg sm:rounded-xl bg-blue-600/30 text-blue-300 flex items-center justify-center font-bold text-[11px] shrink-0">02</div>
+                        <span class="text-xs font-semibold text-white leading-snug break-words">Castro Mendoza Stephanie Olivia</span>
+                    </div>
+                    <div class="member-card bg-slate-950/70 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border border-slate-800 flex items-center space-x-3 hover:bg-slate-800/90 hover:border-emerald-400/40">
+                        <div class="w-7 h-7 rounded-lg sm:rounded-xl bg-indigo-600/30 text-indigo-300 flex items-center justify-center font-bold text-[11px] shrink-0">03</div>
+                        <span class="text-xs font-semibold text-white leading-snug break-words">Choque Mayta Teddy Hugo</span>
+                    </div>
+                    <div class="member-card bg-slate-950/70 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border border-slate-800 flex items-center space-x-3 hover:bg-slate-800/90 hover:border-emerald-400/40">
+                        <div class="w-7 h-7 rounded-lg sm:rounded-xl bg-teal-600/30 text-teal-300 flex items-center justify-center font-bold text-[11px] shrink-0">04</div>
+                        <span class="text-xs font-semibold text-white leading-snug break-words">Poma Tarquino Claudia</span>
+                    </div>
+                    <div class="member-card bg-slate-950/70 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border border-slate-800 flex items-center space-x-3 hover:bg-slate-800/90 hover:border-emerald-400/40">
+                        <div class="w-7 h-7 rounded-lg sm:rounded-xl bg-emerald-600/30 text-emerald-300 flex items-center justify-center font-bold text-[11px] shrink-0">05</div>
+                        <span class="text-xs font-semibold text-white leading-snug break-words">Rojas Salcedo Angela</span>
+                    </div>
+                    <div class="member-card bg-slate-950/70 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border border-slate-800 flex items-center space-x-3 hover:bg-slate-800/90 hover:border-emerald-400/40">
+                        <div class="w-7 h-7 rounded-lg sm:rounded-xl bg-blue-600/30 text-blue-300 flex items-center justify-center font-bold text-[11px] shrink-0">06</div>
+                        <span class="text-xs font-semibold text-white leading-snug break-words">Santos Llusco Kevin Arturo</span>
+                    </div>
+                    <div class="member-card bg-slate-950/70 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border border-slate-800 flex items-center space-x-3 hover:bg-slate-800/90 hover:border-emerald-400/40">
+                        <div class="w-7 h-7 rounded-lg sm:rounded-xl bg-indigo-600/30 text-indigo-300 flex items-center justify-center font-bold text-[11px] shrink-0">07</div>
+                        <span class="text-xs font-semibold text-white leading-snug break-words">Tinta Yujra Margot</span>
+                    </div>
+                    <div class="member-card bg-slate-950/70 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border border-slate-800 flex items-center space-x-3 hover:bg-slate-800/90 hover:border-emerald-400/40">
+                        <div class="w-7 h-7 rounded-lg sm:rounded-xl bg-teal-600/30 text-teal-300 flex items-center justify-center font-bold text-[11px] shrink-0">08</div>
+                        <span class="text-xs font-semibold text-white leading-snug break-words">Toledo Quispe Daysi Briseyda</span>
+                    </div>
+                    <div class="member-card bg-slate-950/70 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border border-slate-800 flex items-center space-x-3 hover:bg-slate-800/90 hover:border-emerald-400/40">
+                        <div class="w-7 h-7 rounded-lg sm:rounded-xl bg-emerald-600/30 text-emerald-300 flex items-center justify-center font-bold text-[11px] shrink-0">09</div>
+                        <span class="text-xs font-semibold text-white leading-snug break-words">Urquiola Tarquino Marvin Eduardo</span>
+                    </div>
+                    <div class="member-card bg-slate-950/70 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border border-slate-800 flex items-center space-x-3 hover:bg-slate-800/90 hover:border-emerald-400/40">
+                        <div class="w-7 h-7 rounded-lg sm:rounded-xl bg-blue-600/30 text-blue-300 flex items-center justify-center font-bold text-[11px] shrink-0">10</div>
+                        <span class="text-xs font-semibold text-white leading-snug break-words">Vela Mamani Estefanny Andrea</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACCIONES RÁPIDAS -->
+        <div class="pt-2 sm:pt-4 flex flex-col sm:flex-row justify-center items-stretch sm:items-center gap-3 sm:gap-4 px-2 sm:px-0 reveal-item" style="animation-delay: 0.55s;">
+            <a href="analisis_vertical.html" class="btn-shine px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold text-xs sm:text-sm shadow-xl shadow-emerald-600/30 hover:from-emerald-500 hover:to-teal-500 transition transform hover:-translate-y-0.5 text-center">
+                Ingresar a Análisis Vertical →
+            </a>
+            <a href="analisis_horizontal.html" class="btn-shine px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-slate-900 border border-slate-700 text-white font-extrabold text-xs sm:text-sm shadow-xl hover:bg-slate-800 transition transform hover:-translate-y-0.5 text-center">
+                Ingresar a Análisis Horizontal →
+            </a>
+        </div>
+    </main>
+
+    <!-- FOOTER CREATIVO RESPONSIVO -->
+    <div class="w-full px-3 sm:px-6 lg:px-8 pb-4 sm:pb-6 pt-6 sm:pt-10 relative z-20 reveal-item" style="animation-delay: 0.65s;">
+        <footer class="max-w-7xl mx-auto bg-slate-900 border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6 overflow-hidden relative text-center md:text-left">
+            
+            <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="flex flex-col sm:flex-row items-center space-y-2.5 sm:space-y-0 sm:space-x-4 relative z-10">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-emerald-600 to-blue-600 flex items-center justify-center shadow-lg shadow-emerald-600/20 shrink-0">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="font-extrabold text-xs sm:text-sm text-white tracking-wide">Universidad Mayor de San Andrés</p>
+                    <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Carrera de Administración de Empresas</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-[11px] sm:text-xs text-slate-400 relative z-10">
+                <div class="flex items-center space-x-2 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800">
+                    <span class="w-2 h-2 rounded-full bg-blue-400 animate-ping shrink-0"></span>
+                    <span class="text-blue-300 font-bold">Trabajo Práctico</span>
+                </div>
+                <span class="font-semibold">Gestión 2026</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- SCRIPTS DE EFECTOS INTERACTIVOS Y PARTÍCULAS -->
+    <script>
+        // Efecto Spotlight (brillo que sigue el puntero en las tarjetas de integrantes)
+        document.querySelectorAll('.member-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--x', `${e.clientX - rect.left}px`);
+                card.style.setProperty('--y', `${e.clientY - rect.top}px`);
+            });
+        });
+
+        // Efecto Parallax 3D suave en la tarjeta académica principal al mover el cursor
+        const card3D = document.getElementById('academicCard');
+        if (card3D && window.innerWidth > 768) {
+            document.addEventListener('mousemove', (e) => {
+                const xAxis = (window.innerWidth / 2 - e.pageX) / 55;
+                const yAxis = (window.innerHeight / 2 - e.pageY) / 55;
+                card3D.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+            });
+            document.addEventListener('mouseleave', () => {
+                card3D.style.transform = `rotateY(0deg) rotateX(0deg)`;
+                card3D.style.transition = 'transform 0.5s ease';
+            });
+            card3D.addEventListener('mouseenter', () => {
+                card3D.style.transition = 'none';
+            });
+        }
+
+        // Fondo de partículas financieras sutiles en Canvas responsivo
+        window.addEventListener('load', () => {
+            const canvas = document.getElementById('particlesCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+
+            const resizeCanvas = () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            };
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            const count = window.innerWidth < 640 ? 25 : 55;
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 2 + 0.5,
+                    vx: (Math.random() - 0.5) * 0.4,
+                    vy: (Math.random() - 0.5) * 0.4,
+                    color: i % 2 === 0 ? 'rgba(52, 211, 153, 0.4)' : 'rgba(56, 189, 248, 0.35)'
+                });
+            }
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach((p, idx) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+
+                    // Conectar partículas cercanas con líneas sutiles tipo red financiera
+                    for (let j = idx + 1; j < particles.length; j++) {
+                        const p2 = particles[j];
+                        const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                        if (dist < 120) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.strokeStyle = `rgba(56, 189, 248, ${0.1 * (1 - dist / 120)})`;
+                            ctx.lineWidth = 0.75;
+                            ctx.stroke();
+                        }
+                    }
+                });
+                requestAnimationFrame(animateParticles);
+            }
+            animateParticles();
+        });
+    </script>
+
+</body>
+</html>

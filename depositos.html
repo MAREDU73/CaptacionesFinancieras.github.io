@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Depósitos BI - Sistema Financiero ASFI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para gráficos interactivos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chart.js DataLabels plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #090d16 0%, #0f172a 50%, #1e1b4b 100%);
+            color: #f8fafc;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .bi-card {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.15);
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
+        }
+        .slicer-btn {
+            background: rgba(30, 41, 59, 0.7);
+            border-color: rgba(56, 189, 248, 0.2);
+            color: #94a3b8;
+            transition: all 0.2s ease;
+        }
+        .slicer-btn:hover {
+            background: rgba(56, 189, 248, 0.15);
+            color: #f8fafc;
+            border-color: rgba(56, 189, 248, 0.5);
+        }
+        .slicer-btn.active {
+            background: #0284c7;
+            color: #ffffff;
+            border-color: #38bdf8;
+            box-shadow: 0 0 15px rgba(2, 132, 199, 0.4);
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.12; transform: scale(1); }
+            50% { opacity: 0.25; transform: scale(1.04); }
+        }
+        .animate-glow {
+            animation: pulseGlow 7s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative overflow-x-hidden selection:bg-emerald-500 selection:text-slate-950">
+
+    <!-- Luces ambientales de fondo -->
+    <div class="fixed top-10 left-1/4 w-[600px] h-[600px] bg-blue-600/15 rounded-full blur-[150px] animate-glow pointer-events-none"></div>
+    <div class="fixed bottom-10 right-1/4 w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[140px] animate-glow pointer-events-none" style="animation-delay: 3s;"></div>
+
+    <!-- ENCABEZADO PRINCIPAL Y NAVEGACIÓN ENTRE PESTAÑAS -->
+    <header class="bg-gradient-to-r from-blue-950 via-indigo-900 to-slate-900 text-white shadow-2xl sticky top-0 z-30 border-b border-sky-400/20">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-center space-x-3.5">
+                    <div class="bg-sky-500/20 p-2.5 rounded-2xl backdrop-blur-md border border-sky-400/30 shadow-inner">
+                        <svg class="w-7 h-7 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400 block">Bancos Múltiples • Comparativo Anual 2024 vs 2025</span>
+                        <h1 class="text-lg sm:text-2xl font-black tracking-tight text-white">Depósitos del Público y de Empresas con Participación Estatal</h1>
+                    </div>
+                </div>
+
+                <!-- NAVEGACIÓN DE MÓDULOS (PESTAÑAS) -->
+                <div class="flex flex-wrap items-center gap-2 bg-white/10 p-1.5 rounded-2xl border border-white/15 backdrop-blur-md">
+                    <a href="index.html" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition">Carátula</a>
+                    <a href="analisis_vertical.html" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition">Análisis Vertical</a>
+                    <a href="analisis_horizontal.html" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition">Análisis Horizontal</a>
+                    <a href="multibanco.html" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition">Multi-Banco</a>
+                    <a href="simulador.html" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition">Simulador</a>
+                    <a href="depositos.html" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-md transition">Depósitos</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL TIPO DASHBOARD EJECUTIVO -->
+    <main class="flex-grow max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 relative z-10">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+            <!-- COLUMNA IZQUIERDA: PANEL DE FILTROS INTERACTIVOS (SLICERS) - 3 COLS -->
+            <aside class="lg:col-span-3 bi-card rounded-3xl p-5 flex flex-col justify-between space-y-6">
+                <div class="space-y-6">
+                    <!-- Header Filtros -->
+                    <div class="flex items-center justify-between border-b border-sky-500/20 pb-3">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                            Segmentadores
+                        </span>
+                        <button onclick="resetFilters()" class="text-[11px] font-bold text-emerald-400 hover:text-emerald-300 underline cursor-pointer">
+                            Limpiar Filtros
+                        </button>
+                    </div>
+
+                    <!-- SLICER 1: AÑO (3 OPCIONES: 2024, 2025, AMBOS AÑOS) -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <label class="text-[11px] font-extrabold uppercase tracking-widest text-sky-300 block">Año de Corte</label>
+                            <span id="selectedYearBadge" class="text-[10px] font-bold text-emerald-400">2025</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="btnYear2024" onclick="setYear('2024')" class="slicer-btn py-2.5 px-3 rounded-xl border text-xs font-bold cursor-pointer text-center">
+                                2024
+                            </button>
+                            <button id="btnYear2025" onclick="setYear('2025')" class="slicer-btn active py-2.5 px-3 rounded-xl border text-xs font-bold cursor-pointer text-center">
+                                2025
+                            </button>
+                            <button id="btnYearBOTH" onclick="setYear('BOTH')" class="slicer-btn col-span-2 py-2.5 px-3 rounded-xl border text-xs font-bold cursor-pointer text-center">
+                                Ambos Años (2024 + 2025)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- SLICER 2: BANCO -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <label class="text-[11px] font-extrabold uppercase tracking-widest text-sky-300">Banco</label>
+                            <span id="selectedBankBadge" class="text-[10px] font-bold text-emerald-400">TODOS</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2" id="bankSlicerGrid">
+                            <!-- Botones generados dinámicamente -->
+                        </div>
+                        <button id="btnBankALL" onclick="setBank('ALL')" class="slicer-btn active w-full py-2 px-3 rounded-xl border text-[11px] font-bold cursor-pointer text-center mt-1">
+                            Todos los Bancos (Sistema)
+                        </button>
+                    </div>
+
+                    <!-- SLICER 3: TIPO DE DEPÓSITO (SELECCIÓN MÚLTIPLE: 1, 2 O LOS 3) -->
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <label class="text-[11px] font-extrabold uppercase tracking-widest text-sky-300">Tipo de Depósito</label>
+                            <span id="selectedTypeBadge" class="text-[10px] font-bold text-emerald-400">TODOS (3)</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="btnTypeAhorro" onclick="toggleDepositType('Caja de Ahorro')" class="slicer-btn active py-2.5 px-2 rounded-xl border text-[11px] font-semibold cursor-pointer text-center leading-tight">
+                                Caja de Ahorro
+                            </button>
+                            <button id="btnTypeDPF" onclick="toggleDepositType('Deposito a Plazo Fijo')" class="slicer-btn active py-2.5 px-2 rounded-xl border text-[11px] font-semibold cursor-pointer text-center leading-tight">
+                                Depósito a Plazo Fijo
+                            </button>
+                            <button id="btnTypeCorriente" onclick="toggleDepositType('Cuenta Corriente')" class="slicer-btn active col-span-2 py-2.5 px-2 rounded-xl border text-[11px] font-semibold cursor-pointer text-center leading-tight">
+                                Cuenta Corriente (Vista)
+                            </button>
+                        </div>
+                        <button onclick="selectAllDepositTypes()" class="w-full py-1.5 px-2 rounded-lg text-[10px] font-bold text-sky-300 hover:text-white bg-slate-800/60 hover:bg-slate-800 border border-sky-500/20 transition cursor-pointer">
+                            Seleccionar los 3 Tipos
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ilustración vectorial -->
+                <div class="pt-4 border-t border-sky-500/20 flex flex-col items-center text-center">
+                    <svg class="w-28 h-24 text-sky-400/50" viewBox="0 0 120 100" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="18" y="45" width="22" height="45" rx="2" fill="rgba(56, 189, 248, 0.08)"/>
+                        <rect x="46" y="22" width="28" height="68" rx="2" fill="rgba(16, 185, 129, 0.12)"/>
+                        <rect x="80" y="36" width="22" height="54" rx="2" fill="rgba(56, 189, 248, 0.08)"/>
+                        <line x1="10" y1="90" x2="110" y2="90" stroke="#34d399" stroke-width="2"/>
+                        <path d="M52 32h4M62 32h4M52 42h4M62 42h4M52 52h4M62 52h4M52 62h4M62 62h4M24 54h4M30 54h4M24 64h4M30 64h4M86 46h4M92 46h4M86 56h4M92 56h4" stroke="#38bdf8"/>
+                    </svg>
+                    <p class="text-[10px] text-slate-400 font-medium mt-1">Sincronizado con el modelo de Power BI y ASFI.</p>
+                </div>
+            </aside>
+
+            <!-- COLUMNA DERECHA: KPIS, GRÁFICOS Y TABLA DETALLADA - 9 COLS -->
+            <div class="lg:col-span-9 space-y-5">
+
+                <!-- FILA 1: 3 TARJETAS KPI SUPERIORES -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bi-card rounded-3xl p-5 text-center flex flex-col justify-center relative overflow-hidden">
+                        <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-400 to-emerald-400"></div>
+                        <span id="kpiTitleTotal" class="text-xs sm:text-sm font-bold text-sky-300 tracking-wide">Total (Bs.)</span>
+                        <p id="kpiTotalBs" class="text-xl sm:text-2xl lg:text-3xl font-black text-white mt-2 tracking-tight">0,00</p>
+                        <span id="kpiContextLabel" class="text-[11px] text-slate-400 mt-1 font-medium">Sistema Bancos Múltiples • 2025</span>
+                    </div>
+
+                    <div class="bi-card rounded-3xl p-5 text-center flex flex-col justify-center relative overflow-hidden">
+                        <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 to-teal-400"></div>
+                        <span class="text-xs sm:text-sm font-bold text-sky-300 tracking-wide">Variación 2024 vs 2025</span>
+                        <div class="flex items-center justify-center gap-2 mt-2">
+                            <p id="kpiVarPct" class="text-xl sm:text-2xl lg:text-3xl font-black text-emerald-400 tracking-tight">+0,00%</p>
+                        </div>
+                        <span id="kpiVarAbs" class="text-[11px] text-emerald-200/80 mt-1 font-semibold">+0,00 Bs.</span>
+                    </div>
+
+                    <div class="bi-card rounded-3xl p-5 text-center flex flex-col justify-center relative overflow-hidden">
+                        <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-400 to-sky-400"></div>
+                        <span class="text-xs sm:text-sm font-bold text-sky-300 tracking-wide">Participación en el Sistema</span>
+                        <p id="kpiMarketShare" class="text-xl sm:text-2xl lg:text-3xl font-black text-sky-300 mt-2 tracking-tight">100,00%</p>
+                        <span id="kpiMarketShareSub" class="text-[11px] text-slate-400 mt-1 font-medium">Cuota sobre el total nacional</span>
+                    </div>
+                </div>
+
+                <!-- FILA 2: GRÁFICOS -->
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+                    <div class="xl:col-span-5 bi-card rounded-3xl p-5 flex flex-col justify-between">
+                        <div class="text-center mb-2">
+                            <h3 class="text-sm sm:text-base font-extrabold text-sky-300">Depósitos por Tipo</h3>
+                            <p class="text-[11px] text-slate-400">Distribución porcentual (<span id="lblChartYear1">Año 2025</span>)</p>
+                        </div>
+                        <div class="relative h-64 w-full my-auto">
+                            <canvas id="chartDepositosTipo"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="xl:col-span-7 bi-card rounded-3xl p-5 flex flex-col justify-between">
+                        <div class="text-center mb-2">
+                            <h3 class="text-sm sm:text-base font-extrabold text-sky-300">Tipo de Depósitos por Año</h3>
+                            <p class="text-[11px] text-slate-400">Comparativa histórica Diciembre 2024 vs Diciembre 2025 (Bs.)</p>
+                        </div>
+                        <div class="relative h-64 w-full my-auto">
+                            <canvas id="chartTipoPorAnio"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FILA 3: RANKING + TABLA DE DETALLE EXACTA -->
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+                    <div class="xl:col-span-5 bi-card rounded-3xl p-5 flex flex-col justify-between">
+                        <div class="text-center mb-2">
+                            <h3 class="text-sm sm:text-base font-extrabold text-sky-300">Ranking de Bancos (Bs.)</h3>
+                            <p class="text-[11px] text-slate-400">Posición competitiva en el sistema (<span id="lblChartYear2">2025</span>)</p>
+                        </div>
+                        <div class="relative h-72 w-full">
+                            <canvas id="chartRankingBancos"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="xl:col-span-7 bi-card rounded-3xl p-5 flex flex-col justify-between overflow-hidden">
+                        <div class="text-center mb-3">
+                            <h3 class="text-sm sm:text-base font-extrabold text-sky-300">Tabla de Detalle por Moneda</h3>
+                            <p class="text-[11px] text-slate-400">Desglose oficial exacto (MN, ME, MNMV, UFV)</p>
+                        </div>
+                        
+                        <div class="overflow-x-auto max-h-[300px] overflow-y-auto flex-grow">
+                            <table class="w-full text-left border-collapse text-[11px] sm:text-xs">
+                                <thead class="sticky top-0 z-10">
+                                    <tr class="border-b border-sky-400/30 text-sky-300 font-extrabold uppercase tracking-wider bg-slate-900">
+                                        <th class="py-2.5 px-2.5">AÑO</th>
+                                        <th class="py-2.5 px-2.5">BANCO</th>
+                                        <th class="py-2.5 px-2.5">TIPO DE DEPÓSITO</th>
+                                        <th class="py-2.5 px-2.5 text-right">MN</th>
+                                        <th class="py-2.5 px-2.5 text-right">ME</th>
+                                        <th class="py-2.5 px-2.5 text-right">MNMV</th>
+                                        <th class="py-2.5 px-2.5 text-right">UFV</th>
+                                        <th class="py-2.5 px-2.5 text-right text-emerald-300">MONTO TOTAL</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="detailTableBody" class="divide-y divide-slate-800/80 text-slate-200">
+                                    <!-- Filas inyectadas por JS -->
+                                </tbody>
+                                <tfoot id="detailTableFoot" class="sticky bottom-0 border-t-2 border-sky-400/40 bg-blue-950 font-black text-white">
+                                    <!-- Total inyectado por JS -->
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="bg-slate-950 border-t border-sky-500/20 mt-10 py-6 text-xs text-slate-400 relative z-10">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                <span class="font-bold text-slate-200">Fuente: ASFI - Modelos Excel y Dashboard Power BI Integrado - Cifras exactas en Bolivianos (Bs.).</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="index.html" class="hover:text-emerald-400 transition font-semibold">Carátula</a>
+                <span>•</span>
+                <a href="analisis_vertical.html" class="hover:text-emerald-400 transition font-semibold">Análisis Vertical</a>
+                <span>•</span>
+                <a href="analisis_horizontal.html" class="hover:text-emerald-400 transition font-semibold">Análisis Horizontal</a>
+                <span>•</span>
+                <a href="multibanco.html" class="hover:text-emerald-400 transition font-semibold">Multi-Banco</a>
+                <span>•</span>
+                <a href="simulador.html" class="hover:text-emerald-400 transition font-semibold">Simulador</a>
+                <span>•</span>
+                <a href="depositos.html" class="hover:text-emerald-400 transition font-semibold text-emerald-400">Depósitos</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LÓGICA CON DATOS VERIFICADOS CONTRA TABLA OFICIAL ASFI / EXCEL -->
+    <script>
+        const BANCOS_LIST = [
+            { sigla: 'BCR', nombre: 'BANCO DE CREDITO SA' },
+            { sigla: 'BIE', nombre: 'BANCO FIE SA' },
+            { sigla: 'BNB', nombre: 'BANCO NACIONAL DE BOLIVIA SA' },
+            { sigla: 'BEC', nombre: 'BANCO ECONOMICO SA' },
+            { sigla: 'BIS', nombre: 'BANCO BISA SA' },
+            { sigla: 'BPR', nombre: 'BANCO PRODEM SA' },
+            { sigla: 'BFO', nombre: 'BANCO FORTALEZA SA' },
+            { sigla: 'BME', nombre: 'BANCO MERCANTIL SANTA CRUZ SA' },
+            { sigla: 'BSO', nombre: 'BANCO SOLIDARIO SA' },
+            { sigla: 'BGA', nombre: 'BANCO GANADERO SA' },
+            { sigla: 'BNA', nombre: 'BANCO NACION ARGENTINA' },
+            { sigla: 'BUN', nombre: 'BANCO UNION SA' }
+        ];
+
+        const ALL_DEPOSIT_TYPES = [
+            'Cuenta Corriente',
+            'Caja de Ahorro',
+            'Deposito a Plazo Fijo'
+        ];
+
+        // Base de datos auditada fila por fila contra las imágenes de la tabla oficial (2024 y 2025)
+        // Nota: El monto total incluye los decimales exactos originales de Excel (verificados en las sumas redondeadas)
+        const DEPOSITS_DB = {
+            '2024': {
+                'BNB': [
+                    { tipo: 'Cuenta Corriente', mn: 5239800, me: 1031330, mnmv: 0, ufv: 0, exactTotal: 6271130 },
+                    { tipo: 'Caja de Ahorro', mn: 6324843, me: 952358, mnmv: 0, ufv: 179, exactTotal: 7277380 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 10873839, me: 877918, mnmv: 0, ufv: 0, exactTotal: 11751757 }
+                ],
+                'BUN': [
+                    { tipo: 'Cuenta Corriente', mn: 8029217, me: 766421, mnmv: 0, ufv: 0, exactTotal: 8795638 },
+                    { tipo: 'Caja de Ahorro', mn: 15376552, me: 1066630, mnmv: 0, ufv: 1442, exactTotal: 16444624 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 11544606, me: 1943622, mnmv: 0, ufv: 0, exactTotal: 13488228 }
+                ],
+                'BME': [
+                    { tipo: 'Cuenta Corriente', mn: 5667365, me: 959730, mnmv: 1, ufv: 0, exactTotal: 6627096 },
+                    { tipo: 'Caja de Ahorro', mn: 8238508, me: 1627012, mnmv: 0, ufv: 1034, exactTotal: 9866554 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 13773068, me: 1093417, mnmv: 38, ufv: 10039, exactTotal: 14966563 }
+                ],
+                'BIS': [
+                    { tipo: 'Cuenta Corriente', mn: 4427961, me: 1362687, mnmv: 0, ufv: 0, exactTotal: 5790648 },
+                    { tipo: 'Caja de Ahorro', mn: 3738348, me: 1013647, mnmv: 0, ufv: 0, exactTotal: 4751995 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 8603753, me: 330844, mnmv: 132355, ufv: 0, exactTotal: 9066951 }
+                ],
+                'BCR': [
+                    { tipo: 'Cuenta Corriente', mn: 4623078, me: 457725, mnmv: 0, ufv: 0, exactTotal: 5080804 },
+                    { tipo: 'Caja de Ahorro', mn: 4530937, me: 317507, mnmv: 0, ufv: 0, exactTotal: 4848444 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 8721484, me: 20579, mnmv: 0, ufv: 0, exactTotal: 8742064 }
+                ],
+                'BGA': [
+                    { tipo: 'Cuenta Corriente', mn: 2655388, me: 252712, mnmv: 0, ufv: 6, exactTotal: 2908105 },
+                    { tipo: 'Caja de Ahorro', mn: 3950906, me: 454040, mnmv: 0, ufv: 2, exactTotal: 4404948 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 6276762, me: 463369, mnmv: 0, ufv: 0, exactTotal: 6740131 }
+                ],
+                'BEC': [
+                    { tipo: 'Cuenta Corriente', mn: 963727, me: 91317, mnmv: 0, ufv: 0, exactTotal: 1055044 },
+                    { tipo: 'Caja de Ahorro', mn: 2066746, me: 220007, mnmv: 0, ufv: 0, exactTotal: 2286753 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 6690266, me: 45894, mnmv: 0, ufv: 0, exactTotal: 6736160 }
+                ],
+                'BSO': [
+                    { tipo: 'Cuenta Corriente', mn: 0, me: 0, mnmv: 0, ufv: 0, exactTotal: 0 },
+                    { tipo: 'Caja de Ahorro', mn: 6977027, me: 165650, mnmv: 0, ufv: 0, exactTotal: 7142677 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 8453871, me: 14563, mnmv: 0, ufv: 0, exactTotal: 8468435 }
+                ],
+                'BNA': [
+                    { tipo: 'Cuenta Corriente', mn: 27355, me: 17244, mnmv: 0, ufv: 0, exactTotal: 44599 },
+                    { tipo: 'Caja de Ahorro', mn: 3566, me: 13794, mnmv: 0, ufv: 0, exactTotal: 17361 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 3000, me: 3691, mnmv: 0, ufv: 0, exactTotal: 6691 }
+                ],
+                'BIE': [
+                    { tipo: 'Cuenta Corriente', mn: 1483643, me: 54628, mnmv: 0, ufv: 0, exactTotal: 1538271 },
+                    { tipo: 'Caja de Ahorro', mn: 5167040, me: 158111, mnmv: 0, ufv: 0, exactTotal: 5325151 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 9031974, me: 487569, mnmv: 0, ufv: 975, exactTotal: 9520518 }
+                ],
+                'BFO': [
+                    { tipo: 'Cuenta Corriente', mn: 409543, me: 18681, mnmv: 0, ufv: 0, exactTotal: 428224 },
+                    { tipo: 'Caja de Ahorro', mn: 855582, me: 41287, mnmv: 0, ufv: 0, exactTotal: 896869 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 2400986, me: 31085, mnmv: 0, ufv: 0, exactTotal: 2432071 }
+                ],
+                'BPR': [
+                    { tipo: 'Cuenta Corriente', mn: 0, me: 0, mnmv: 0, ufv: 0, exactTotal: 0 },
+                    { tipo: 'Caja de Ahorro', mn: 2447592, me: 51038, mnmv: 0, ufv: 0, exactTotal: 2498630 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 5401245, me: 30872, mnmv: 0, ufv: 0, exactTotal: 5432117 }
+                ]
+            },
+            '2025': {
+                'BNB': [
+                    { tipo: 'Cuenta Corriente', mn: 5643650, me: 619857, mnmv: 0, ufv: 0, exactTotal: 6263507 },
+                    { tipo: 'Caja de Ahorro', mn: 7041708, me: 866100, mnmv: 0, ufv: 212, exactTotal: 7908020 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 10674552, me: 1306918, mnmv: 0, ufv: 187370, exactTotal: 12168841 }
+                ],
+                'BUN': [
+                    { tipo: 'Cuenta Corriente', mn: 6439233, me: 748914, mnmv: 0, ufv: 0, exactTotal: 7188147 },
+                    { tipo: 'Caja de Ahorro', mn: 17990596, me: 705462, mnmv: 0, ufv: 1303, exactTotal: 18697361 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 10106943, me: 1871791, mnmv: 0, ufv: 175083, exactTotal: 12153818 }
+                ],
+                'BME': [
+                    { tipo: 'Cuenta Corriente', mn: 5835493, me: 874422, mnmv: 0, ufv: 0, exactTotal: 6709915 },
+                    { tipo: 'Caja de Ahorro', mn: 9194803, me: 1517512, mnmv: 0, ufv: 21462, exactTotal: 10733777 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 13423970, me: 1156737, mnmv: 37601, ufv: 631328, exactTotal: 15249635 }
+                ],
+                'BIS': [
+                    { tipo: 'Cuenta Corriente', mn: 4663375, me: 1188371, mnmv: 0, ufv: 0, exactTotal: 5851746 },
+                    { tipo: 'Caja de Ahorro', mn: 4462169, me: 831593, mnmv: 0, ufv: 0, exactTotal: 5293762 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 8538154, me: 292855, mnmv: 419393, ufv: 0, exactTotal: 9250402 }
+                ],
+                'BCR': [
+                    { tipo: 'Cuenta Corriente', mn: 5296943, me: 404692, mnmv: 0, ufv: 0, exactTotal: 5701635 },
+                    { tipo: 'Caja de Ahorro', mn: 4942070, me: 276863, mnmv: 0, ufv: 0, exactTotal: 5218934 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 8596095, me: 49309, mnmv: 0, ufv: 97082, exactTotal: 8742486 }
+                ],
+                'BGA': [
+                    { tipo: 'Cuenta Corriente', mn: 2746679, me: 179921, mnmv: 0, ufv: 7, exactTotal: 2926607 },
+                    { tipo: 'Caja de Ahorro', mn: 5313959, me: 386458, mnmv: 0, ufv: 2, exactTotal: 5700419 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 6436573, me: 463915, mnmv: 0, ufv: 190960, exactTotal: 7091448 }
+                ],
+                'BEC': [
+                    { tipo: 'Cuenta Corriente', mn: 1038352, me: 74549, mnmv: 0, ufv: 0, exactTotal: 1112902 },
+                    { tipo: 'Caja de Ahorro', mn: 2914702, me: 190967, mnmv: 0, ufv: 0, exactTotal: 3105670 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 6925800, me: 45229, mnmv: 0, ufv: 0, exactTotal: 6971029 }
+                ],
+                'BSO': [
+                    { tipo: 'Cuenta Corriente', mn: 0, me: 0, mnmv: 0, ufv: 0, exactTotal: 0 },
+                    { tipo: 'Caja de Ahorro', mn: 9212053, me: 179044, mnmv: 0, ufv: 0, exactTotal: 9391098 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 8765310, me: 13264, mnmv: 0, ufv: 0, exactTotal: 8778574 }
+                ],
+                'BNA': [
+                    { tipo: 'Cuenta Corriente', mn: 21858, me: 22211, mnmv: 0, ufv: 0, exactTotal: 44069 },
+                    { tipo: 'Caja de Ahorro', mn: 5889, me: 12410, mnmv: 0, ufv: 0, exactTotal: 18298 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 3000, me: 3696, mnmv: 0, ufv: 0, exactTotal: 6696 }
+                ],
+                'BIE': [
+                    { tipo: 'Cuenta Corriente', mn: 1129608, me: 44231, mnmv: 0, ufv: 0, exactTotal: 1173839 },
+                    { tipo: 'Caja de Ahorro', mn: 5860384, me: 146432, mnmv: 0, ufv: 0, exactTotal: 6006816 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 9012378, me: 778944, mnmv: 0, ufv: 985800, exactTotal: 10777122 }
+                ],
+                'BFO': [
+                    { tipo: 'Cuenta Corriente', mn: 315457, me: 15112, mnmv: 0, ufv: 0, exactTotal: 330569 },
+                    { tipo: 'Caja de Ahorro', mn: 1000153, me: 36238, mnmv: 0, ufv: 0, exactTotal: 1036391 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 2369221, me: 30674, mnmv: 0, ufv: 63969, exactTotal: 2463864 }
+                ],
+                'BPR': [
+                    { tipo: 'Cuenta Corriente', mn: 0, me: 0, mnmv: 0, ufv: 0, exactTotal: 0 },
+                    { tipo: 'Caja de Ahorro', mn: 2849703, me: 50910, mnmv: 0, ufv: 0, exactTotal: 2900612 },
+                    { tipo: 'Deposito a Plazo Fijo', mn: 5423573, me: 28908, mnmv: 0, ufv: 0, exactTotal: 5452482 }
+                ]
+            }
+        };
+
+        let state = {
+            year: '2025', // '2024', '2025', or 'BOTH'
+            bank: 'ALL',
+            depositTypes: [...ALL_DEPOSIT_TYPES] // Array de selección múltiple (1, 2 o 3 tipos)
+        };
+
+        let biCharts = {};
+
+        const fmtNum = (val) => {
+            if (val === null || val === undefined || isNaN(val)) return '0,00';
+            return val.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        };
+
+        function initDashboard() {
+            const grid = document.getElementById('bankSlicerGrid');
+            grid.innerHTML = '';
+            BANCOS_LIST.forEach(b => {
+                const btn = document.createElement('button');
+                btn.id = `btnBank_${b.sigla}`;
+                btn.textContent = b.sigla;
+                btn.title = b.nombre;
+                btn.className = 'slicer-btn py-2 px-2 rounded-xl border text-[11px] font-bold cursor-pointer text-center';
+                btn.onclick = () => setBank(b.sigla);
+                grid.appendChild(btn);
+            });
+            updateDepositTypeButtonsUI();
+            updateUI();
+        }
+
+        function setYear(yr) {
+            state.year = yr;
+            document.getElementById('btnYear2024').classList.toggle('active', yr === '2024');
+            document.getElementById('btnYear2025').classList.toggle('active', yr === '2025');
+            document.getElementById('btnYearBOTH').classList.toggle('active', yr === 'BOTH');
+            document.getElementById('selectedYearBadge').textContent = yr === 'BOTH' ? '2024 + 2025' : yr;
+            updateUI();
+        }
+
+        function setBank(sigla) {
+            state.bank = sigla;
+            document.getElementById('btnBankALL').classList.toggle('active', sigla === 'ALL');
+            BANCOS_LIST.forEach(b => {
+                const el = document.getElementById(`btnBank_${b.sigla}`);
+                if (el) el.classList.toggle('active', sigla === b.sigla);
+            });
+            document.getElementById('selectedBankBadge').textContent = sigla === 'ALL' ? 'TODOS' : sigla;
+            updateUI();
+        }
+
+        function toggleDepositType(type) {
+            const idx = state.depositTypes.indexOf(type);
+            if (idx > -1) {
+                // Evitar dejar 0 seleccionados: al menos 1 tipo debe permanecer activo
+                if (state.depositTypes.length > 1) {
+                    state.depositTypes.splice(idx, 1);
+                }
+            } else {
+                state.depositTypes.push(type);
+            }
+            updateDepositTypeButtonsUI();
+            updateUI();
+        }
+
+        function selectAllDepositTypes() {
+            state.depositTypes = [...ALL_DEPOSIT_TYPES];
+            updateDepositTypeButtonsUI();
+            updateUI();
+        }
+
+        function updateDepositTypeButtonsUI() {
+            document.getElementById('btnTypeAhorro').classList.toggle('active', state.depositTypes.includes('Caja de Ahorro'));
+            document.getElementById('btnTypeDPF').classList.toggle('active', state.depositTypes.includes('Deposito a Plazo Fijo'));
+            document.getElementById('btnTypeCorriente').classList.toggle('active', state.depositTypes.includes('Cuenta Corriente'));
+
+            const count = state.depositTypes.length;
+            const badge = document.getElementById('selectedTypeBadge');
+            if (count === 3) {
+                badge.textContent = 'TODOS (3)';
+            } else if (count === 2) {
+                badge.textContent = '2 SELECCIONADOS';
+            } else {
+                const shortNames = {
+                    'Caja de Ahorro': 'CAJA AHORRO',
+                    'Deposito a Plazo Fijo': 'DPF',
+                    'Cuenta Corriente': 'CTA. CORRIENTE'
+                };
+                badge.textContent = shortNames[state.depositTypes[0]] || '1 SELECCIONADO';
+            }
+        }
+
+        function resetFilters() {
+            state = {
+                year: '2025',
+                bank: 'ALL',
+                depositTypes: [...ALL_DEPOSIT_TYPES]
+            };
+            setYear('2025');
+            setBank('ALL');
+            updateDepositTypeButtonsUI();
+            updateUI();
+        }
+
+        function getFilteredRows(yearFilter, bankFilter, selectedTypes) {
+            const targetYears = yearFilter === 'BOTH' ? ['2024', '2025'] : [yearFilter];
+            let rows = [];
+
+            targetYears.forEach(yr => {
+                const yearData = DEPOSITS_DB[yr];
+                const targetBanks = bankFilter === 'ALL' ? Object.keys(yearData) : [bankFilter];
+
+                targetBanks.forEach(sigla => {
+                    const items = yearData[sigla] || [];
+                    items.forEach(item => {
+                        if (selectedTypes.includes(item.tipo)) {
+                            const totalRow = item.exactTotal !== undefined ? item.exactTotal : (item.mn + item.me + item.mnmv + item.ufv);
+                            rows.push({
+                                year: yr,
+                                banco: sigla,
+                                tipo: item.tipo,
+                                mn: item.mn,
+                                me: item.me,
+                                mnmv: item.mnmv,
+                                ufv: item.ufv,
+                                total: totalRow
+                            });
+                        }
+                    });
+                });
+            });
+            return rows;
+        }
+
+        function updateUI() {
+            const rowsCurrent = getFilteredRows(state.year, state.bank, state.depositTypes);
+            const rows2024 = getFilteredRows('2024', state.bank, state.depositTypes);
+            const rows2025 = getFilteredRows('2025', state.bank, state.depositTypes);
+
+            const totalCurrent = rowsCurrent.reduce((acc, r) => acc + r.total, 0);
+            const total2024 = rows2024.reduce((acc, r) => acc + r.total, 0);
+            const total2025 = rows2025.reduce((acc, r) => acc + r.total, 0);
+
+            const systemRowsCurrent = getFilteredRows(state.year, 'ALL', state.depositTypes);
+            const systemTotalCurrent = systemRowsCurrent.reduce((acc, r) => acc + r.total, 0);
+
+            const varAbs = total2025 - total2024;
+            const varPct = total2024 > 0 ? (varAbs / total2024) * 100 : 0;
+            const sharePct = systemTotalCurrent > 0 ? (totalCurrent / systemTotalCurrent) * 100 : 0;
+
+            document.getElementById('kpiTitleTotal').textContent = state.year === 'BOTH' ? 'Total Acumulado 2024 + 2025 (Bs.)' : 'Total (Bs.)';
+            document.getElementById('kpiTotalBs').textContent = `Bs${fmtNum(totalCurrent)}`;
+            
+            const bankObj = BANCOS_LIST.find(b => b.sigla === state.bank);
+            const bankLabel = state.bank === 'ALL' ? 'Sistema Bancos Múltiples' : bankObj.nombre;
+            const yearText = state.year === 'BOTH' ? '2024 + 2025' : state.year;
+            document.getElementById('kpiContextLabel').textContent = `${bankLabel} • ${yearText}`;
+
+            const varPctEl = document.getElementById('kpiVarPct');
+            varPctEl.textContent = `${varPct >= 0 ? '+' : ''}${varPct.toFixed(2)}%`;
+            varPctEl.className = `text-xl sm:text-2xl lg:text-3xl font-black tracking-tight ${varPct >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            document.getElementById('kpiVarAbs').textContent = `${varAbs >= 0 ? '+' : ''}Bs${fmtNum(varAbs)} (2024 → 2025)`;
+
+            document.getElementById('kpiMarketShare').textContent = `${sharePct.toFixed(2)}%`;
+            document.getElementById('kpiMarketShareSub').textContent = state.bank === 'ALL'
+                ? '100% del Sistema de Bancos Múltiples'
+                : `Participación de ${state.bank} en el total nacional (${yearText})`;
+
+            document.getElementById('lblChartYear1').textContent = state.year === 'BOTH' ? 'Acumulado 2024 + 2025' : `Año ${state.year}`;
+            document.getElementById('lblChartYear2').textContent = state.year === 'BOTH' ? '2024 + 2025' : state.year;
+
+            renderTable(rowsCurrent);
+            renderCharts();
+        }
+
+        function renderTable(rows) {
+            const tbody = document.getElementById('detailTableBody');
+            const tfoot = document.getElementById('detailTableFoot');
+            tbody.innerHTML = '';
+
+            let displayRows = [];
+            const targetYears = state.year === 'BOTH' ? ['2024', '2025'] : [state.year];
+
+            if (state.bank === 'ALL') {
+                targetYears.forEach(yr => {
+                    ALL_DEPOSIT_TYPES.forEach(t => {
+                        if (state.depositTypes.includes(t)) {
+                            const sub = rows.filter(r => r.year === yr && r.tipo === t);
+                            if (sub.length > 0) {
+                                displayRows.push({
+                                    year: yr,
+                                    banco: 'SISTEMA',
+                                    tipo: t,
+                                    mn: sub.reduce((a, b) => a + b.mn, 0),
+                                    me: sub.reduce((a, b) => a + b.me, 0),
+                                    mnmv: sub.reduce((a, b) => a + b.mnmv, 0),
+                                    ufv: sub.reduce((a, b) => a + b.ufv, 0),
+                                    total: sub.reduce((a, b) => a + b.total, 0)
+                                });
+                            }
+                        }
+                    });
+                });
+            } else {
+                displayRows = rows;
+            }
+
+            let sumMN = 0, sumME = 0, sumMNMV = 0, sumUFV = 0, sumTOT = 0;
+
+            displayRows.forEach(r => {
+                sumMN += r.mn;
+                sumME += r.me;
+                sumMNMV += r.mnmv;
+                sumUFV += r.ufv;
+                sumTOT += r.total;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-sky-950/40 transition-colors';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-2.5 font-mono text-slate-400">${r.year}</td>
+                    <td class="py-2.5 px-2.5 font-bold text-sky-300">${r.banco}</td>
+                    <td class="py-2.5 px-2.5 font-semibold text-white">${r.tipo}</td>
+                    <td class="py-2.5 px-2.5 text-right font-mono text-slate-300">Bs${fmtNum(r.mn)}</td>
+                    <td class="py-2.5 px-2.5 text-right font-mono text-slate-300">Bs${fmtNum(r.me)}</td>
+                    <td class="py-2.5 px-2.5 text-right font-mono text-slate-400">${fmtNum(r.mnmv)}</td>
+                    <td class="py-2.5 px-2.5 text-right font-mono text-slate-400">${fmtNum(r.ufv)}</td>
+                    <td class="py-2.5 px-2.5 text-right font-mono font-extrabold text-emerald-300">Bs${fmtNum(r.total)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="3" class="py-3 px-2.5 uppercase tracking-wider text-sky-300">Total General</td>
+                    <td class="py-3 px-2.5 text-right font-mono">Bs${fmtNum(sumMN)}</td>
+                    <td class="py-3 px-2.5 text-right font-mono">Bs${fmtNum(sumME)}</td>
+                    <td class="py-3 px-2.5 text-right font-mono">${fmtNum(sumMNMV)}</td>
+                    <td class="py-3 px-2.5 text-right font-mono">${fmtNum(sumUFV)}</td>
+                    <td class="py-3 px-2.5 text-right font-mono text-emerald-400 text-sm">Bs${fmtNum(sumTOT)}</td>
+                </tr>
+            `;
+        }
+
+        function renderCharts() {
+            if (biCharts.donut) biCharts.donut.destroy();
+            if (biCharts.barYears) biCharts.barYears.destroy();
+            if (biCharts.ranking) biCharts.ranking.destroy();
+
+            // 1. Gráfico Dona: Depósitos por Tipo (Respeta el año o ambos años y los tipos seleccionados)
+            const rowsSelectedTypes = getFilteredRows(state.year, state.bank, state.depositTypes);
+            const donutLabels = [];
+            const donutData = [];
+            const donutColors = [];
+
+            const ctxDonut = document.getElementById('chartDepositosTipo').getContext('2d');
+            const gradDonut1 = ctxDonut.createLinearGradient(0, 0, 0, 260);
+            gradDonut1.addColorStop(0, '#818cf8');
+            gradDonut1.addColorStop(1, '#4f46e5');
+
+            const gradDonut2 = ctxDonut.createLinearGradient(0, 0, 0, 260);
+            gradDonut2.addColorStop(0, '#38bdf8');
+            gradDonut2.addColorStop(1, '#0284c7');
+
+            const gradDonut3 = ctxDonut.createLinearGradient(0, 0, 0, 260);
+            gradDonut3.addColorStop(0, '#34d399');
+            gradDonut3.addColorStop(1, '#059669');
+
+            const typeConfig = [
+                { key: 'Cuenta Corriente', label: 'Cuenta Corriente', color: gradDonut1 },
+                { key: 'Caja de Ahorro', label: 'Caja de Ahorro', color: gradDonut2 },
+                { key: 'Deposito a Plazo Fijo', label: 'Depósito a Plazo Fijo', color: gradDonut3 }
+            ];
+
+            typeConfig.forEach(cfg => {
+                if (state.depositTypes.includes(cfg.key)) {
+                    const sumVal = rowsSelectedTypes.filter(r => r.tipo === cfg.key).reduce((a, b) => a + b.total, 0);
+                    donutLabels.push(cfg.label);
+                    donutData.push(sumVal);
+                    donutColors.push(cfg.color);
+                }
+            });
+
+            biCharts.donut = new Chart(ctxDonut, {
+                type: 'doughnut',
+                plugins: [ChartDataLabels],
+                data: {
+                    labels: donutLabels,
+                    datasets: [{
+                        data: donutData,
+                        backgroundColor: donutColors,
+                        borderWidth: 2,
+                        borderColor: '#0f172a'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '58%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { color: '#e2e8f0', boxWidth: 12, font: { size: 11, weight: '600' } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.label}: Bs${fmtNum(ctx.raw)}`
+                            }
+                        },
+                        datalabels: {
+                            color: '#ffffff',
+                            font: { size: 11, weight: 'bold' },
+                            formatter: (val, ctx) => {
+                                const sum = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                const pct = sum > 0 ? (val / sum) * 100 : 0;
+                                return pct > 3 ? `${pct.toFixed(1)}%` : '';
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. Gráfico de Barras Comparativo: Tipo de Depósitos por Año (Respeta los tipos seleccionados)
+            const r24 = getFilteredRows('2024', state.bank, state.depositTypes);
+            const r25 = getFilteredRows('2025', state.bank, state.depositTypes);
+            const getSumByType = (arr, t) => arr.filter(r => r.tipo === t).reduce((a, b) => a + b.total, 0);
+
+            const activeTypeConfigs = typeConfig.filter(cfg => state.depositTypes.includes(cfg.key));
+
+            const ctxBarYears = document.getElementById('chartTipoPorAnio').getContext('2d');
+            const gradBar2024 = ctxBarYears.createLinearGradient(0, 0, 0, 260);
+            gradBar2024.addColorStop(0, '#38bdf8');
+            gradBar2024.addColorStop(1, '#0369a1');
+
+            const gradBar2025 = ctxBarYears.createLinearGradient(0, 0, 0, 260);
+            gradBar2025.addColorStop(0, '#34d399');
+            gradBar2025.addColorStop(1, '#047857');
+
+            const barDatasets = [];
+            if (state.year === '2024' || state.year === 'BOTH') {
+                barDatasets.push({
+                    label: 'Diciembre 2024',
+                    data: activeTypeConfigs.map(cfg => getSumByType(r24, cfg.key)),
+                    backgroundColor: gradBar2024,
+                    borderRadius: 6
+                });
+            }
+            if (state.year === '2025' || state.year === 'BOTH') {
+                barDatasets.push({
+                    label: 'Diciembre 2025',
+                    data: activeTypeConfigs.map(cfg => getSumByType(r25, cfg.key)),
+                    backgroundColor: gradBar2025,
+                    borderRadius: 6
+                });
+            }
+
+            biCharts.barYears = new Chart(ctxBarYears, {
+                type: 'bar',
+                plugins: [ChartDataLabels],
+                data: {
+                    labels: activeTypeConfigs.map(cfg => cfg.label),
+                    datasets: barDatasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { color: '#e2e8f0', boxWidth: 12, font: { size: 11, weight: '700' } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.dataset.label}: Bs${fmtNum(ctx.raw)}`
+                            }
+                        },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            color: '#cbd5e1',
+                            font: { size: 9, weight: 'bold' },
+                            formatter: (val) => val >= 1000000 ? `${(val / 1000000).toFixed(1)}M` : fmtNum(val)
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#e2e8f0', font: { size: 10, weight: '700' } }
+                        },
+                        y: {
+                            grid: { color: 'rgba(148, 163, 184, 0.15)' },
+                            ticks: { color: '#94a3b8', font: { size: 9 } }
+                        }
+                    }
+                }
+            });
+
+            // 3. Gráfico Ranking de Bancos (Respeta el año o ambos años y los tipos seleccionados)
+            const rankingData = BANCOS_LIST.map(b => {
+                const bRows = getFilteredRows(state.year, b.sigla, state.depositTypes);
+                const tot = bRows.reduce((acc, r) => acc + r.total, 0);
+                return { sigla: b.sigla, total: tot };
+            }).sort((a, b) => b.total - a.total);
+
+            const ctxRanking = document.getElementById('chartRankingBancos').getContext('2d');
+            const gradRankActive = ctxRanking.createLinearGradient(0, 0, 400, 0);
+            gradRankActive.addColorStop(0, '#0284c7');
+            gradRankActive.addColorStop(0.5, '#38bdf8');
+            gradRankActive.addColorStop(1, '#34d399');
+
+            const gradRankDim = ctxRanking.createLinearGradient(0, 0, 400, 0);
+            gradRankDim.addColorStop(0, 'rgba(2, 132, 199, 0.2)');
+            gradRankDim.addColorStop(1, 'rgba(56, 189, 248, 0.25)');
+
+            biCharts.ranking = new Chart(ctxRanking, {
+                type: 'bar',
+                data: {
+                    labels: rankingData.map(d => d.sigla),
+                    datasets: [{
+                        label: 'Total Depósitos (Bs.)',
+                        data: rankingData.map(d => d.total),
+                        backgroundColor: rankingData.map(d =>
+                            (state.bank === 'ALL' || state.bank === d.sigla) ? gradRankActive : gradRankDim
+                        ),
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` Bs${fmtNum(ctx.raw)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(148, 163, 184, 0.15)' },
+                            ticks: { color: '#94a3b8', font: { size: 9 } }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { color: '#f8fafc', font: { size: 10, weight: '700' } }
+                        }
+                    }
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', initDashboard);
+    </script>
+</body>
+</html>

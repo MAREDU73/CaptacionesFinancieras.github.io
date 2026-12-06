@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis Horizontal - Bancos Múltiples Bolivia</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para gráficos interactivos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chart.js DataLabels plugin for clear percentage labels -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        .table-row-hover:hover {
+            background-color: #f0fdf4 !important;
+            transition: background-color 0.15s ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- ENCABEZADO PRINCIPAL Y NAVEGACIÓN ENTRE PESTAÑAS -->
+    <header class="bg-gradient-to-r from-blue-950 via-indigo-900 to-slate-900 text-white shadow-xl sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white/10 p-2.5 rounded-2xl backdrop-blur-md border border-white/15 shadow-inner">
+                        <svg class="w-7 h-7 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">Sistema Financiero</span>
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Reporte de Análisis Horizontal</h1>
+                    </div>
+                </div>
+
+                <!-- NAVEGACIÓN DE MÓDULOS (PESTAÑAS) -->
+                <div class="flex flex-wrap items-center gap-2 bg-white/10 p-1.5 rounded-2xl border border-white/15 backdrop-blur-md">
+                    <a href="index.html" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition">Carátula</a>
+                    <a href="analisis_vertical.html" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition">Análisis Vertical</a>
+                    <a href="analisis_horizontal.html" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-md transition">Análisis Horizontal</a>
+                    <a href="multibanco.html" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition">Multi-Banco</a>
+                    <a href="simulador.html" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition">Simulador</a>
+                    <a href="depositos.html" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition">Depósitos</a>
+                </div>
+            </div>
+
+            <!-- CONTROLES / FILTROS (BANCO) -->
+            <div class="mt-4 pt-4 border-t border-white/15 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <div class="flex flex-col">
+                        <label for="bankSelect" class="text-[10px] font-bold uppercase tracking-wider text-slate-300 px-1 mb-0.5">Entidad Bancaria</label>
+                        <select id="bankSelect" class="bg-slate-900 text-white text-sm font-semibold rounded-xl px-3.5 py-2 border border-slate-700 focus:ring-2 focus:ring-emerald-400 shadow-sm cursor-pointer min-w-[320px]">
+                        </select>
+                    </div>
+                </div>
+
+                <div class="text-right hidden lg:block">
+                    <span class="text-xs text-emerald-300 font-semibold block">Variación Interanual 2024 vs 2025</span>
+                    <span class="text-[11px] text-slate-300">Cifras en millones de Bolivianos (Bs.)</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- BANNER DEL BANCO SELECCIONADO -->
+        <section class="bg-gradient-to-r from-blue-900 via-indigo-800 to-emerald-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 border border-white/10">
+            <div class="space-y-2">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-bold tracking-wide backdrop-blur-md">
+                    <span id="badgeSigla" class="bg-emerald-500 px-2 py-0.5 rounded-full text-[11px]">BNB</span>
+                    <span>ANÁLISIS HORIZONTAL</span>
+                </div>
+                <h2 id="headerBankName" class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight">BANCO NACIONAL DE BOLIVIA SA</h2>
+                <p id="headerSubtitle" class="text-blue-100 text-sm font-medium">Comparativa Al 31 de diciembre de 2024 y 2025 • Cifras en millones de Bolivianos (Bs.)</p>
+            </div>
+
+            <!-- TARJETAS KPI -->
+            <div class="grid grid-cols-2 sm:grid-cols-2 gap-3.5 w-full lg:w-auto">
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 shadow-inner">
+                    <p class="text-[11px] text-emerald-300 font-bold uppercase tracking-wider">Var. Absoluta Total</p>
+                    <p id="kpiVarAbs" class="text-xl sm:text-2xl font-black mt-1">0,00</p>
+                    <p class="text-[11px] font-semibold mt-1 text-emerald-200">Millones de Bolivianos</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 shadow-inner">
+                    <p class="text-[11px] text-blue-200 font-bold uppercase tracking-wider">Var. Relativa Total</p>
+                    <p id="kpiVarRel" class="text-xl sm:text-2xl font-black mt-1">0,00%</p>
+                    <p class="text-[11px] font-medium mt-1 text-blue-100">Crecimiento interanual</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN DE GRÁFICOS DE ANÁLISIS HORIZONTAL -->
+        <section class="space-y-6">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2.5">
+                    <span class="w-2.5 h-6 bg-emerald-600 rounded-full inline-block"></span>
+                    Gráficos de Crecimiento Interanual y Desglose de Fondeo
+                </h3>
+                <span class="text-xs font-semibold text-slate-500">Distribución en gráficos</span>
+            </div>
+
+            <!-- Fila 1: 2 Gráficos (Crecimiento Interanual & Evolución de Rubros Principales) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Gráfico 1: Torta de Crecimiento Interanual (Total Captaciones) -->
+                <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                    <div>
+                        <div class="mb-4 pb-3 border-b border-slate-100 text-left">
+                            <span id="titleBankChart1" class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-600 block">BANCO NACIONAL DE BOLIVIA SA</span>
+                            <h4 class="text-base font-extrabold text-slate-900 mt-0.5">Crecimiento Interanual</h4>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-2 text-left">Participación y tasa de variación global de captaciones.</p>
+                    </div>
+                    <div id="containerChart1" class="relative h-[480px] w-full flex items-center justify-center my-2">
+                        <canvas id="chartCrecimientoTorta"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 text-center font-medium">
+                        Comparativa Cierre 2024 vs Cierre 2025
+                    </div>
+                </div>
+
+                <!-- Gráfico 3: Barras Verticales - Principales Rubros de Fondeo -->
+                <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                    <div>
+                        <div class="mb-4 pb-3 border-b border-slate-100 text-left">
+                            <span id="titleBankChart3" class="text-[10px] font-extrabold uppercase tracking-widest text-indigo-600 block">BANCO NACIONAL DE BOLIVIA SA</span>
+                            <h4 class="text-base font-extrabold text-slate-900 mt-0.5">Evolución de Rubros Principales</h4>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-2 text-left">Comparativa interanual por grupos de obligaciones y empresas públicas.</p>
+                    </div>
+                    <div id="containerChart3" class="relative h-[480px] w-full flex items-center justify-center my-2">
+                        <canvas id="chartRubrosVert"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 text-center font-medium">
+                        Análisis comparativo por macrocuentas
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fila 2: Gráfico 2 (Obligaciones con el Público - Ancho completo y mayor tamaño) -->
+            <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                <div>
+                    <div class="mb-4 pb-3 border-b border-slate-100 text-left">
+                        <span id="titleBankChart2" class="text-[10px] font-extrabold uppercase tracking-widest text-blue-600 block">BANCO NACIONAL DE BOLIVIA SA</span>
+                        <h4 class="text-base font-extrabold text-slate-900 mt-0.5">Obligaciones con el Público</h4>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-2 text-left">Comparativa horizontal detallada de cuentas del público (2024 vs 2025).</p>
+                </div>
+                <div id="containerChart2" class="relative h-[420px] w-full flex items-center justify-center my-2">
+                    <canvas id="chartPublicoHoriz"></canvas>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 text-center font-medium">
+                    Cifras en millones de Bolivianos (Bs.)
+                </div>
+            </div>
+
+            <!-- Fila 3: Gráfico 4 (Tasa de Crecimiento Relativo % por Rubro - Ancho completo y mayor tamaño) -->
+            <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                <div>
+                    <div class="mb-4 pb-3 border-b border-slate-100 text-left">
+                        <h4 class="text-base font-extrabold text-slate-900">Tasa de Crecimiento Relativo (%) por Rubro Principal</h4>
+                        <p class="text-xs text-slate-500 mt-0.5">Porcentaje de variación interanual (2024 a 2025) por categoría de pasivo financiero.</p>
+                    </div>
+                </div>
+                <div class="relative h-[420px] w-full my-2">
+                    <canvas id="chartVariacionRelativa"></canvas>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 text-center font-medium">
+                    Crecimiento porcentual interanual oficial
+                </div>
+            </div>
+        </section>
+
+        <!-- TABLA DETALLADA DE ANÁLISIS HORIZONTAL -->
+        <section class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="px-6 py-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/80">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Estado Comparativo de Captaciones y Análisis Horizontal</h3>
+                    <p class="text-xs text-slate-500">Expresado en millones de Bolivianos (Bs.) • Variaciones absolutas y relativas oficiales</p>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-slate-100/90 text-slate-700 border-b border-slate-300 uppercase text-[11px] font-extrabold tracking-wider">
+                            <th class="py-3.5 px-4 w-24">COD.</th>
+                            <th class="py-3.5 px-4">CUENTA</th>
+                            <th class="py-3.5 px-4 text-right">31/12/2024 (MONTO)</th>
+                            <th class="py-3.5 px-4 text-right">31/12/2025 (MONTO)</th>
+                            <th class="py-3.5 px-4 text-right bg-blue-50/70 text-blue-900">ABSOLUTO (Bs.)</th>
+                            <th class="py-3.5 px-4 text-right bg-emerald-50/70 text-emerald-900">RELATIVO (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="horizontalTableBody" class="divide-y divide-slate-200">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="bg-gradient-to-r from-slate-950 via-blue-950 to-indigo-950 text-white border-t border-slate-800 mt-16 py-12 shadow-2xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center border-b border-white/10 pb-8">
+                <div class="flex items-center space-x-3.5">
+                    <div class="w-3.5 h-3.5 rounded-full bg-emerald-400 animate-ping"></div>
+                    <div>
+                        <p class="font-black text-sm tracking-wide text-white">Sistema Financiero</p>
+                        <p class="text-xs text-slate-300 mt-0.5">FUENTE: ASFI</p>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <span class="px-4 py-2 rounded-2xl bg-white/10 border border-white/15 text-emerald-300 text-xs font-bold shadow-inner inline-block">
+                        Reporte de Análisis Horizontal
+                    </span>
+                </div>
+                <div class="text-right hidden md:block">
+                    <p class="text-xs font-bold text-slate-200">Cifras oficiales en Millones de Bolivianos (Bs.)</p>
+                    <p class="text-[11px] text-slate-400">Gestiones 2024 y 2025</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
+                <p class="font-medium">Desarrollado para la materia de Finanzas y Operaciones Bancarias.</p>
+                
+            </div>
+        </div>
+    </footer>
+
+    <!-- LÓGICA Y DATOS FINANCIEROS -->
+    <script>
+        const BANCOS = [
+            { sigla: 'BNB', nombre: 'BANCO NACIONAL DE BOLIVIA SA' },
+            { sigla: 'BUN', nombre: 'BANCO UNION SA' },
+            { sigla: 'BME', nombre: 'BANCO MERCANTIL SANTA CRUZ SA' },
+            { sigla: 'BIS', nombre: 'BANCO BISA' },
+            { sigla: 'BCR', nombre: 'BANCO DE CREDITO SA' },
+            { sigla: 'BGA', nombre: 'BANCO GANADERO SA' },
+            { sigla: 'BEC', nombre: 'BANCO ECONOMICO' },
+            { sigla: 'BSO', nombre: 'BANCO SOLIDARIO SA' },
+            { sigla: 'BNA', nombre: 'BANCO NACION ARGENTINA' },
+            { sigla: 'BIE', nombre: 'BANCO DE FOMENTO A INICIATIVAS ECONÓMICAS SA' },
+            { sigla: 'BFO', nombre: 'BANCO FORTALEZA SA' },
+            { sigla: 'BPR', nombre: 'BANCO PRODEM SA' },
+            { sigla: 'TS',  nombre: 'TOTAL BANCO MÚLTIPLES (SISTEMA)' }
+        ];
+
+        const PLAN_CUENTAS = [
+            { cod: 'TOTAL',  nombre: 'TOTAL CAPTACIONES', nivel: 0 },
+            { cod: '210.00', nombre: 'OBLIGACIONES CON EL PUBLICO', nivel: 1 },
+            { cod: '211.00', nombre: 'OBLIGACIONES CON EL PUBLICO A LA VISTA', nivel: 2 },
+            { cod: '212.00', nombre: 'OBLIGACIONES CON EL PUBLICO POR CUENTAS DE AHORROS', nivel: 2 },
+            { cod: '213.00', nombre: 'OBLIGACIONES CON EL PUBLICO A PLAZO', nivel: 2 },
+            { cod: '213.01', nombre: 'Depósitos a plazo fijo a 30 días', nivel: 3 },
+            { cod: '213.02', nombre: 'Depósitos a plazo fijo de 31 a 60 días', nivel: 3 },
+            { cod: '213.03', nombre: 'Depósitos a plazo fijo de 61 a 90 días', nivel: 3 },
+            { cod: '213.04', nombre: 'Depósitos a plazo fijo de 91 a 180 días', nivel: 3 },
+            { cod: '213.05', nombre: 'Depósitos a plazo fijo de 181 a 360 días', nivel: 3 },
+            { cod: '213.06', nombre: 'Depósitos a plazo fijo de 361 a 720 días', nivel: 3 },
+            { cod: '213.07', nombre: 'Depósitos a plazo fijo de 721 a 1.080 días', nivel: 3 },
+            { cod: '213.08', nombre: 'Depósitos a plazo fijo mayor a 1.080 días', nivel: 3 },
+            { cod: '214.00', nombre: 'OBLIGACIONES CON EL PUBLICO RESTRINGIDAS', nivel: 2 },
+            { cod: '215.00', nombre: 'OBLIGACIONES CON EL PUBLICO A PLAZO FIJO CON ANOTACIÓN EN CUENTA', nivel: 2 },
+            { cod: '218.00', nombre: 'CARGOS DEVENGADOS POR PAGAR OBLIGACIONES CON EL PUBLICO', nivel: 2 },
+            { cod: '220.00', nombre: 'OBLIGACIONES CON INSTITUCIONES FISCALES', nivel: 1 },
+            { cod: '230.00', nombre: 'OBLIGACIONES CON BANCOS Y ENTIDADES DE FINANCIAMIENTO', nivel: 1 },
+            { cod: '280.00', nombre: 'OBLIGACIONES CON EMPRESAS PÚBLICAS.', nivel: 1 }
+        ];
+
+        const RAW_DATA = {
+            '2024-12-31': {
+                'BNB': { '211.00': 5234.4531, '212.00': 7423.5106, '213.01': 0.0236, '213.02': 0.0696, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 424.7632, '215.00': 11343.8719, '218.00': 1434.3139, '220.00': 17.8797, '230.00': 4079.6133, '280.00': 1564.6702 },
+                'BUN': { '211.00': 5516.56, '212.00': 15384.46, '213.01': 0.00, '213.02': 0.08, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 635.45, '215.00': 8458.36, '218.00': 926.40, '220.00': 114.20, '230.00': 4809.48, '280.00': 13781.90 },
+                'BME': { '211.00': 5368.32, '212.00': 9348.50, '213.01': 1.02, '213.02': 1.22, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 666.84, '215.00': 13145.85, '218.00': 1118.51, '220.00': 15.59, '230.00': 5169.79, '280.00': 3621.29 },
+                'BIS': { '211.00': 5272.78, '212.00': 4767.44, '213.01': 0.00, '213.02': 1.94, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 512.64, '215.00': 8597.91, '218.00': 2164.85, '220.00': 24.28, '230.00': 3445.38, '280.00': 1360.45 },
+                'BCR': { '211.00': 5035.41, '212.00': 4762.04, '213.01': 0.11, '213.02': 0.62, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 272.38, '215.00': 8182.27, '218.00': 1482.14, '220.00': 3.88, '230.00': 1552.65, '280.00': 1471.11 },
+                'BGA': { '211.00': 2886.94, '212.00': 3944.30, '213.01': 0.00, '213.02': 0.01, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 197.77, '215.00': 6729.70, '218.00': 1134.06, '220.00': 0.00, '230.00': 2080.21, '280.00': 517.52 },
+                'BEC': { '211.00': 1063.53, '212.00': 2211.32, '213.01': 0.00, '213.02': 0.30, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 203.65, '215.00': 6642.27, '218.00': 1327.95, '220.00': 2.32, '230.00': 1403.48, '280.00': 65.76 },
+                'BSO': { '211.00': 14.79, '212.00': 6736.67, '213.01': 0.05, '213.02': 0.49, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 126.76, '215.00': 7655.50, '218.00': 824.41, '220.00': 11.56, '230.00': 2849.00, '280.00': 1652.61 },
+                'BNA': { '211.00': 44.60, '212.00': 17.36, '213.01': 1.75, '213.02': 0.26, '213.03': 0, '213.04': 1.67, '213.05': 3.01, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 12.18, '215.00': 0.00, '218.00': 0.04, '220.00': 0.00, '230.00': 45.16, '280.00': 0.00 },
+                'BIE': { '211.00': 1522.07, '212.00': 4988.26, '213.01': 0.00, '213.02': 0.06, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 119.67, '215.00': 9469.84, '218.00': 829.95, '220.00': 5.76, '230.00': 3825.24, '280.00': 390.92 },
+                'BFO': { '211.00': 512.55, '212.00': 892.75, '213.01': 1.77, '213.02': 0.00, '213.03': 0, '213.04': 0.23, '213.05': 0.18, '213.06': 39.99, '213.07': 1.51, '213.08': 0.50, '214.00': 74.23, '215.00': 2353.11, '218.00': 240.08, '220.00': 0.15, '230.00': 708.51, '280.00': 0.00 },
+                'BPR': { '211.00': 36.81, '212.00': 2251.54, '213.01': 0.00, '213.02': 0.16, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 195.38, '215.00': 5309.76, '218.00': 721.06, '220.00': 2.81, '230.00': 599.58, '280.00': 212.27 }
+            },
+            '2025-12-31': {
+                'BNB': { '211.00': 5381.6193, '212.00': 7821.0042, '213.01': 0.0624, '213.02': 0.0103, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 424.1971, '215.00': 11648.7518, '218.00': 1499.2594, '220.00': 8.5747, '230.00': 4784.0075, '280.00': 1505.4803 },
+                'BUN': { '211.00': 6221.6126, '212.00': 17955.9201, '213.01': 0, '213.02': 0, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 695.2131, '215.00': 8741.4611, '218.00': 1044.6276, '220.00': 108.3358, '230.00': 5526.8789, '280.00': 9768.3914 },
+                'BME': { '211.00': 5761.42, '212.00': 10246.09, '213.01': 0.47, '213.02': 0.64, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 622.93, '215.00': 13739.57, '218.00': 1124.80, '220.00': 11.81, '230.00': 5845.68, '280.00': 2939.20 },
+                'BIS': { '211.00': 5116.57, '212.00': 4885.31, '213.01': 0.00, '213.02': 1.93, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 404.13, '215.00': 9044.86, '218.00': 2355.62, '220.00': 16.68, '230.00': 3373.26, '280.00': 1354.97 },
+                'BCR': { '211.00': 5642.82, '212.00': 5133.53, '213.01': 0.12, '213.02': 0.61, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 268.11, '215.00': 8503.86, '218.00': 1678.75, '220.00': 6.30, '230.00': 1543.79, '280.00': 1273.44 },
+                'BGA': { '211.00': 2980.80, '212.00': 5329.84, '213.01': 0.00, '213.02': 0.00, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 222.68, '215.00': 7083.31, '218.00': 1265.26, '220.00': 0.00, '230.00': 1720.17, '280.00': 433.42 },
+                'BEC': { '211.00': 1130.61, '212.00': 3011.09, '213.01': 0.00, '213.02': 0.30, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 211.96, '215.00': 6926.61, '218.00': 1393.90, '220.00': 2.35, '230.00': 1265.72, '280.00': 42.28 },
+                'BSO': { '211.00': 15.96, '212.00': 8871.71, '213.01': 0.66, '213.02': 0.40, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 122.86, '215.00': 7865.36, '218.00': 878.53, '220.00': 10.66, '230.00': 3074.02, '280.00': 1842.22 },
+                'BNA': { '211.00': 44.32, '212.00': 18.30, '213.01': 0.01, '213.02': 0.72, '213.03': 0, '213.04': 1.66, '213.05': 4.30, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 11.34, '215.00': 0.00, '218.00': 0.02, '220.00': 0.00, '230.00': 34.02, '280.00': 0.00 },
+                'BIE': { '211.00': 1110.05, '212.00': 5584.43, '213.01': 0.00, '213.02': 0.00, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 121.05, '215.00': 10729.80, '218.00': 893.12, '220.00': 4.54, '230.00': 3342.87, '280.00': 710.92 },
+                'BFO': { '211.00': 366.68, '212.00': 1029.39, '213.01': 2.69, '213.02': 0.00, '213.03': 0, '213.04': 0.00, '213.05': 0.00, '213.06': 2.15, '213.07': 1.19, '213.08': 0.45, '214.00': 82.60, '215.00': 2426.79, '218.00': 277.63, '220.00': 0.06, '230.00': 581.75, '280.00': 0.00 },
+                'BPR': { '211.00': 39.22, '212.00': 2632.42, '213.01': 0.00, '213.02': 0.03, '213.03': 0, '213.04': 0, '213.05': 0, '213.06': 0, '213.07': 0, '213.08': 0, '214.00': 245.66, '215.00': 5303.48, '218.00': 671.28, '220.00': 2.42, '230.00': 477.79, '280.00': 213.05 }
+            }
+        };
+
+        function getEnrichedBankData(fecha, sigla) {
+            const dpfSubcodes = ['213.01', '213.02', '213.03', '213.04', '213.05', '213.06', '213.07', '213.08'];
+            let base = {};
+
+            if (sigla === 'TS') {
+                const individualBanks = BANCOS.filter(b => b.sigla !== 'TS').map(b => b.sigla);
+                const firstBank = RAW_DATA[fecha][individualBanks[0]];
+                Object.keys(firstBank).forEach(k => base[k] = 0);
+                individualBanks.forEach(bSigla => {
+                    const bData = RAW_DATA[fecha][bSigla];
+                    Object.keys(bData).forEach(k => {
+                        base[k] += (bData[k] || 0);
+                    });
+                });
+            } else {
+                base = { ...RAW_DATA[fecha][sigla] };
+            }
+
+            base['213.00'] = dpfSubcodes.reduce((acc, code) => acc + (base[code] || 0), 0);
+            base['210.00'] = (base['211.00'] || 0) + (base['212.00'] || 0) + base['213.00'] +
+                             (base['214.00'] || 0) + (base['215.00'] || 0) + (base['218.00'] || 0);
+            base['TOTAL'] = base['210.00'] + (base['220.00'] || 0) + (base['230.00'] || 0) + (base['280.00'] || 0);
+
+            return base;
+        }
+
+        const fmtNum = (val) => {
+            if (val === null || val === undefined || isNaN(val)) return '0,00';
+            return val.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        };
+
+        const fmtPct = (ratio, decimals = 2) => {
+            if (ratio === null || ratio === undefined || isNaN(ratio) || !isFinite(ratio)) return '0,00%';
+            return (ratio * 100).toLocaleString('es-BO', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + '%';
+        };
+
+        let charts = {};
+
+        function initApp() {
+            const bankSelect = document.getElementById('bankSelect');
+            BANCOS.forEach(b => {
+                const opt = document.createElement('option');
+                opt.value = b.sigla;
+                opt.textContent = `${b.sigla} - ${b.nombre}`;
+                bankSelect.appendChild(opt);
+            });
+
+            bankSelect.value = 'BNB';
+            bankSelect.addEventListener('change', renderDashboard);
+
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            const sigla = document.getElementById('bankSelect').value;
+            const bankObj = BANCOS.find(b => b.sigla === sigla);
+
+            const d24 = getEnrichedBankData('2024-12-31', sigla);
+            const d25 = getEnrichedBankData('2025-12-31', sigla);
+
+            document.getElementById('badgeSigla').textContent = sigla;
+            document.getElementById('headerBankName').textContent = bankObj.nombre;
+            document.getElementById('titleBankChart1').textContent = bankObj.nombre;
+            document.getElementById('titleBankChart2').textContent = bankObj.nombre;
+            document.getElementById('titleBankChart3').textContent = bankObj.nombre;
+
+            const tot24 = d24['TOTAL'];
+            const tot25 = d25['TOTAL'];
+            const varAbs = tot25 - tot24;
+            const varRel = tot24 > 0 ? (varAbs / tot24) : 0;
+
+            document.getElementById('kpiVarAbs').textContent = `${varAbs >= 0 ? '+' : ''}${fmtNum(varAbs)} M`;
+            const varRelEl = document.getElementById('kpiVarRel');
+            varRelEl.textContent = `${varRel >= 0 ? '+' : ''}${fmtPct(varRel)}`;
+            varRelEl.className = `text-xl sm:text-2xl font-black mt-1 ${varRel >= 0 ? 'text-emerald-300' : 'text-amber-300'}`;
+
+            renderTable(d24, d25);
+            renderCharts(sigla, d24, d25);
+        }
+
+        function renderTable(d24, d25) {
+            const tbody = document.getElementById('horizontalTableBody');
+            tbody.innerHTML = '';
+
+            PLAN_CUENTAS.forEach(item => {
+                const val24 = d24[item.cod] || 0;
+                const val25 = d25[item.cod] || 0;
+                const varAbs = val25 - val24;
+                const varRel = val24 > 0 ? (varAbs / val24) : 0;
+
+                const tr = document.createElement('tr');
+                tr.className = 'table-row-hover transition-colors';
+
+                if (item.nivel === 0) {
+                    tr.classList.add('bg-blue-950', 'text-white', 'font-extrabold');
+                } else if (item.nivel === 1) {
+                    tr.classList.add('bg-blue-100', 'text-blue-950', 'font-bold');
+                } else if (item.nivel === 2) {
+                    tr.classList.add('bg-indigo-50/80', 'text-slate-900', 'font-semibold');
+                } else {
+                    tr.classList.add('bg-white', 'text-slate-600');
+                }
+
+                const codDisplay = item.cod === 'TOTAL' ? '' : item.cod;
+                const indentClass = item.nivel === 3 ? 'pl-8 italic text-slate-500' : (item.nivel === 2 ? 'pl-5' : 'pl-4');
+
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-mono text-xs">${codDisplay}</td>
+                    <td class="py-3 pr-4 ${indentClass}">${item.nombre}</td>
+                    <td class="py-3 px-4 text-right font-mono">${fmtNum(val24)}</td>
+                    <td class="py-3 px-4 text-right font-mono font-bold">${fmtNum(val25)}</td>
+                    <td class="py-3 px-4 text-right font-mono text-blue-900 bg-blue-50/50">${varAbs >= 0 ? '+' : ''}${fmtNum(varAbs)}</td>
+                    <td class="py-3 px-4 text-right font-mono text-emerald-900 bg-emerald-50/50">${varRel >= 0 ? '+' : ''}${fmtPct(varRel, 2)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderCharts(sigla, d24, d25) {
+            const destroyIfExists = (id) => {
+                if (charts[id]) {
+                    charts[id].destroy();
+                    delete charts[id];
+                }
+            };
+
+            const createRadialGradient = (ctx, chartArea, color1, color2) => {
+                const width = chartArea ? chartArea.right - chartArea.left : 300;
+                const height = chartArea ? chartArea.bottom - chartArea.top : 300;
+                const centerX = chartArea ? chartArea.left + width / 2 : 150;
+                const centerY = chartArea ? chartArea.top + height / 2 : 150;
+                const radius = Math.min(width, height) / 2;
+
+                const gradient = ctx.createRadialGradient(centerX, centerY, 10, centerX, centerY, Math.max(radius, 10));
+                gradient.addColorStop(0, color1);
+                gradient.addColorStop(1, color2);
+                return gradient;
+            };
+
+            const commonPieOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 12, font: { size: 11, weight: '700' }, color: '#1e293b', padding: 14 }
+                    },
+                    datalabels: {
+                        color: '#ffffff',
+                        font: { size: 12, weight: 'bold' },
+                        formatter: (value, ctx) => {
+                            const sum = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                            const pct = sum > 0 ? (value / sum) * 100 : 0;
+                            return pct > 3 ? pct.toFixed(1) + '%' : '';
+                        }
+                    }
+                }
+            };
+
+            // Gráfico 1: Torta Crecimiento Interanual (Actualizado con colores armónicos y elegantes)
+            destroyIfExists('c1');
+            const container1 = document.getElementById('containerChart1');
+            const tot24 = d24['TOTAL'];
+            const tot25 = d25['TOTAL'];
+
+            container1.innerHTML = '<canvas id="chartCrecimientoTorta"></canvas>';
+            const ctx1 = document.getElementById('chartCrecimientoTorta').getContext('2d');
+            charts['c1'] = new Chart(ctx1, {
+                type: 'doughnut',
+                plugins: [ChartDataLabels],
+                data: {
+                    labels: ['2024', '2025'],
+                    datasets: [{
+                        data: [tot24, tot25],
+                        backgroundColor: function(context) {
+                            const chart = context.chart;
+                            const {ctx, chartArea} = chart;
+                            if (!chartArea) return ['#475569', '#059669'];
+                            return [
+                                createRadialGradient(ctx, chartArea, '#94a3b8', '#475569'),
+                                createRadialGradient(ctx, chartArea, '#34d399', '#059669')
+                            ];
+                        },
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, weight: '700' }, color: '#1e293b', padding: 14 } },
+                        datalabels: {
+                            color: '#ffffff',
+                            font: { size: 13, weight: 'bold' },
+                            formatter: (value, ctx) => {
+                                const sum = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                const pct = sum > 0 ? (value / sum) * 100 : 0;
+                                return pct.toFixed(2) + '%';
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Gráfico 2: Barras Horizontales - Obligaciones con el Público (2024 vs 2025 con paleta armónica y distinta)
+            destroyIfExists('c2');
+            const container2 = document.getElementById('containerChart2');
+            container2.innerHTML = '<canvas id="chartPublicoHoriz"></canvas>';
+            const ctx2 = document.getElementById('chartPublicoHoriz').getContext('2d');
+
+            const gradHoriz24 = ctx2.createLinearGradient(0, 0, 400, 0);
+            gradHoriz24.addColorStop(0, '#312e81');
+            gradHoriz24.addColorStop(1, '#4f46e5');
+
+            const gradHoriz25 = ctx2.createLinearGradient(0, 0, 400, 0);
+            gradHoriz25.addColorStop(0, '#0f766e');
+            gradHoriz25.addColorStop(1, '#14b8a6');
+
+            charts['c2'] = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: ['A la Vista', 'Cuentas Ahorro', 'A Plazo', 'Restringidas', 'Anotación Cta', 'Cargos Dev.'],
+                    datasets: [
+                        {
+                            label: '2024',
+                            data: [d24['211.00'], d24['212.00'], d24['213.00'], d24['214.00'], d24['215.00'], d24['218.00']],
+                            backgroundColor: gradHoriz24,
+                            borderRadius: 6
+                        },
+                        {
+                            label: '2025',
+                            data: [d25['211.00'], d25['212.00'], d25['213.00'], d25['214.00'], d25['215.00'], d25['218.00']],
+                            backgroundColor: gradHoriz25,
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11, weight: '700' }, color: '#1e293b' } },
+                        datalabels: { display: false }
+                    },
+                    scales: {
+                        x: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+                        y: { grid: { display: false }, ticks: { font: { size: 10, weight: '700' } } }
+                    }
+                }
+            });
+
+            // Gráfico 3: Barras Verticales - Evolución de Rubros Principales con Gradientes Completos
+            destroyIfExists('c3');
+            const container3 = document.getElementById('containerChart3');
+            container3.innerHTML = '<canvas id="chartRubrosVert"></canvas>';
+            const ctx3 = document.getElementById('chartRubrosVert').getContext('2d');
+
+            const gradVert24 = ctx3.createLinearGradient(0, 0, 0, 300);
+            gradVert24.addColorStop(0, '#1e3a8a');
+            gradVert24.addColorStop(1, '#3b82f6');
+
+            const gradVert25 = ctx3.createLinearGradient(0, 0, 0, 300);
+            gradVert25.addColorStop(0, '#065f46');
+            gradVert25.addColorStop(1, '#059669');
+
+            charts['c3'] = new Chart(ctx3, {
+                type: 'bar',
+                data: {
+                    labels: ['Oblig. Público', 'Inst. Fiscales', 'Bancos Entid.', 'Empresas Púb.'],
+                    datasets: [
+                        {
+                            label: '31/12/2024',
+                            data: [d24['210.00'], d24['220.00'] || 0, d24['230.00'] || 0, d24['280.00'] || 0],
+                            backgroundColor: gradVert24,
+                            borderRadius: 8
+                        },
+                        {
+                            label: '31/12/2025',
+                            data: [d25['210.00'], d25['220.00'] || 0, d25['230.00'] || 0, d25['280.00'] || 0],
+                            backgroundColor: gradVert25,
+                            borderRadius: 8
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11, weight: '700' }, color: '#1e293b' } },
+                        datalabels: { display: false }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { size: 11, weight: '700' }, color: '#1e293b' } },
+                        y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } }
+                    }
+                }
+            });
+
+            // Gráfico 4: Tasa de Crecimiento Relativo (%) por Rubro Principal
+            destroyIfExists('c4');
+            const container4 = document.getElementById('containerChart4');
+            const ctx4 = document.getElementById('chartVariacionRelativa').getContext('2d');
+
+            const calcRel = (val24, val25) => val24 > 0 ? ((val25 - val24) / val24) * 100 : 0;
+            const relPub = calcRel(d24['210.00'], d25['210.00']);
+            const relFis = calcRel(d24['220.00'] || 0, d25['220.00'] || 0);
+            const relBan = calcRel(d24['230.00'] || 0, d25['230.00'] || 0);
+            const relEmp = calcRel(d24['280.00'] || 0, d25['280.00'] || 0);
+            const relTot = calcRel(d24['TOTAL'], d25['TOTAL']);
+
+            const gradRel = ctx4.createLinearGradient(0, 0, 500, 0);
+            gradRel.addColorStop(0, '#0284c7');
+            gradRel.addColorStop(1, '#0d9488');
+
+            charts['c4'] = new Chart(ctx4, {
+                type: 'bar',
+                data: {
+                    labels: ['Total Captaciones', 'Oblig. Público (210)', 'Inst. Fiscales (220)', 'Bancos y Entid. (230)', 'Empresas Púb. (280)'],
+                    datasets: [{
+                        label: 'Crecimiento Relativo (%)',
+                        data: [relTot, relPub, relFis, relBan, relEmp],
+                        backgroundColor: gradRel,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'right',
+                            color: '#1e293b',
+                            font: { size: 11, weight: 'bold' },
+                            formatter: (val) => (val >= 0 ? '+' : '') + val.toFixed(2) + '%'
+                        }
+                    },
+                    scales: {
+                        x: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 }, callback: (val) => val + '%' } },
+                        y: { grid: { display: false }, ticks: { font: { size: 11, weight: '700' }, color: '#1e293b' } }
+                    }
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>

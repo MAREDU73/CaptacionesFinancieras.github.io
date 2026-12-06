@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Fondeo y Stress Testing - Bancos Múltiples Bolivia</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para gráficos interactivos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #10b981;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+            border: 2px solid #ffffff;
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #334155;
+            border-radius: 999px;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.15; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(1.04); }
+        }
+        .animate-glow {
+            animation: pulseGlow 6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col relative overflow-x-hidden">
+
+    <!-- Círculos de luz decorativos de fondo -->
+    <div class="absolute top-0 right-1/4 w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[130px] animate-glow pointer-events-none"></div>
+    <div class="absolute top-1/3 left-10 w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[130px] animate-glow pointer-events-none" style="animation-delay: 3s;"></div>
+
+    <!-- ENCABEZADO PRINCIPAL Y NAVEGACIÓN ENTRE PESTAÑAS -->
+    <header class="bg-gradient-to-r from-blue-950 via-indigo-900 to-slate-900 text-white shadow-xl sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white/10 p-2.5 rounded-2xl backdrop-blur-md border border-white/15 shadow-inner">
+                        <svg class="w-7 h-7 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">Sistema Financiero </span>
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Simulador de Fondeo y Stress Testing</h1>
+                    </div>
+                </div>
+
+                <!-- NAVEGACIÓN DE MÓDULOS (PESTAÑAS) -->
+                <div class="flex flex-wrap items-center gap-2 bg-white/10 p-1.5 rounded-2xl border border-white/15 backdrop-blur-md">
+                    <a href="index.html" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition">Carátula</a>
+                    <a href="analisis_vertical.html" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition">Análisis Vertical</a>
+                    <a href="analisis_horizontal.html" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition">Análisis Horizontal</a>
+                    <a href="multibanco.html" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition">Multi-Banco</a>
+                    <a href="simulador.html" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-md transition">Simulador</a>
+                    <a href="depositos.html" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition">Depósitos</a>
+                </div>
+            </div>
+
+            <!-- CONTROLES DE BASE: BANCO Y ESCENARIOS RÁPIDOS -->
+            <div class="mt-4 pt-4 border-t border-white/15 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <div class="flex flex-col">
+                        <label for="bankSelect" class="text-[10px] font-bold uppercase tracking-wider text-slate-300 px-1 mb-0.5">Entidad Base (Cierre 2025)</label>
+                        <select id="bankSelect" class="bg-slate-900 text-white text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2 border border-slate-700 focus:ring-2 focus:ring-emerald-400 shadow-sm cursor-pointer min-w-[280px]">
+                        </select>
+                    </div>
+                </div>
+
+                <!-- BOTONES DE ESCENARIOS PREDEFINIDOS (STRESS TESTING) -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-300 mr-1">Escenarios Rápidos:</span>
+                    <button onclick="applyPreset('base')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 transition cursor-pointer">
+                        Base Real
+                    </button>
+                    <button onclick="applyPreset('optimista')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-900/80 hover:bg-emerald-800 text-emerald-200 border border-emerald-500/40 transition cursor-pointer">
+                        Expansión Ahorro
+                    </button>
+                    <button onclick="applyPreset('estres_liquidez')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-900/80 hover:bg-amber-800 text-amber-200 border border-amber-500/40 transition cursor-pointer">
+                        Estrés de Liquidez
+                    </button>
+                    <button onclick="applyPreset('crisis_severa')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-900/80 hover:bg-rose-800 text-rose-200 border border-rose-500/40 transition cursor-pointer">
+                        Crisis Severa
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 relative z-10">
+
+        <!-- BANNER DE DIAGNÓSTICO DE RIESGO Y LIQUIDEZ EN VIVO -->
+        <section id="alertBanner" class="bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-emerald-500/30 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 transition-all duration-300">
+            <div class="space-y-2 max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-bold tracking-wide backdrop-blur-md">
+                    <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span id="statusBadge">ESCENARIO EQUILIBRADO • SOLVENCIA ÓPTIMA</span>
+                </div>
+                <h2 id="simBankTitle" class="text-2xl sm:text-3xl font-black tracking-tight">BANCO NACIONAL DE BOLIVIA SA</h2>
+                <p id="simDiagnosticText" class="text-slate-300 text-xs sm:text-sm font-medium leading-relaxed">
+                    El nivel de fondeo proyectado mantiene un respaldo sólido. Los depósitos a plazo fijo y cuentas de ahorro sostienen adecuadamente la estructura de pasivos.
+                </p>
+            </div>
+
+            <!-- KPIs PROYECTADOS -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 w-full lg:w-auto shrink-0">
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 shadow-inner">
+                    <p class="text-[10px] text-slate-300 font-bold uppercase tracking-wider">Fondeo Base (2025)</p>
+                    <p id="kpiBaseTotal" class="text-lg sm:text-xl font-black mt-1 text-white">0,00 M</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">Millones de Bs.</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 shadow-inner">
+                    <p class="text-[10px] text-emerald-300 font-bold uppercase tracking-wider">Fondeo Simulado</p>
+                    <p id="kpiSimTotal" class="text-lg sm:text-xl font-black mt-1 text-emerald-300">0,00 M</p>
+                    <p id="kpiSimDiff" class="text-[10px] font-bold mt-0.5 text-emerald-200">+0,00 M (0.00%)</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 shadow-inner col-span-2 sm:col-span-1">
+                    <p class="text-[10px] text-amber-300 font-bold uppercase tracking-wider">Costo Financiero Est.</p>
+                    <p id="kpiCostoEst" class="text-lg sm:text-xl font-black mt-1 text-amber-300">0,00 M</p>
+                    <p id="kpiTasaMedia" class="text-[10px] font-bold mt-0.5 text-amber-200">Tasa media: 3.15%</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- GRID PRINCIPAL: CONTROLES DE SIMULACIÓN (IZQUIERDA) + GRÁFICOS EN VIVO (DERECHA) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- PANEL DE CONTROLES INTERACTIVOS (5 COLUMNAS) -->
+            <div class="lg:col-span-5 bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-800 space-y-6 flex flex-col justify-between">
+                <div class="space-y-6">
+                    <div class="border-b border-slate-800 pb-4 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-base font-extrabold text-white">Variables de Choque y Tasas</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Desliza los controles para simular variaciones</p>
+                        </div>
+                        <button onclick="applyPreset('base')" class="text-xs font-bold text-emerald-400 hover:text-emerald-300 underline cursor-pointer">
+                            Reiniciar
+                        </button>
+                    </div>
+
+                    <!-- Slider 1: Obligaciones a la Vista (211.00) -->
+                    <div class="space-y-2 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                        <div class="flex justify-between items-center text-xs font-bold">
+                            <span class="text-blue-300">1. Depósitos a la Vista (211.00)</span>
+                            <span id="valSliderVista" class="px-2.5 py-0.5 rounded-lg bg-blue-500/20 text-blue-300 font-mono">0%</span>
+                        </div>
+                        <input type="range" id="sliderVista" min="-50" max="50" value="0" step="1" class="w-full" oninput="runSimulation()">
+                        <div class="flex justify-between text-[10px] text-slate-500 font-semibold">
+                            <span>-50% (Fuga)</span>
+                            <span>0% (Base)</span>
+                            <span>+50% (Expansión)</span>
+                        </div>
+                    </div>
+
+                    <!-- Slider 2: Cuentas de Ahorro (212.00) -->
+                    <div class="space-y-2 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                        <div class="flex justify-between items-center text-xs font-bold">
+                            <span class="text-emerald-300">2. Cuentas de Ahorro (212.00)</span>
+                            <span id="valSliderAhorro" class="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 font-mono">0%</span>
+                        </div>
+                        <input type="range" id="sliderAhorro" min="-50" max="60" value="0" step="1" class="w-full" oninput="runSimulation()">
+                        <div class="flex justify-between text-[10px] text-slate-500 font-semibold">
+                            <span>-50% (Retiros)</span>
+                            <span>0% (Base)</span>
+                            <span>+60% (Captación)</span>
+                        </div>
+                    </div>
+
+                    <!-- Slider 3: DPF Anotación en Cuenta (215.00) -->
+                    <div class="space-y-2 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                        <div class="flex justify-between items-center text-xs font-bold">
+                            <span class="text-indigo-300">3. DPF Anotación en Cta (215.00)</span>
+                            <span id="valSliderDpf" class="px-2.5 py-0.5 rounded-lg bg-indigo-500/20 text-indigo-300 font-mono">0%</span>
+                        </div>
+                        <input type="range" id="sliderDpf" min="-40" max="70" value="0" step="1" class="w-full" oninput="runSimulation()">
+                        <div class="flex justify-between text-[10px] text-slate-500 font-semibold">
+                            <span>-40% (No renovación)</span>
+                            <span>0% (Base)</span>
+                            <span>+70% (Incentivo)</span>
+                        </div>
+                    </div>
+
+                    <!-- Slider 4: Obligaciones Empresas Públicas y Bancos (230 + 280) -->
+                    <div class="space-y-2 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                        <div class="flex justify-between items-center text-xs font-bold">
+                            <span class="text-purple-300">4. Fondeo Institucional y Estatal (230/280)</span>
+                            <span id="valSliderInst" class="px-2.5 py-0.5 rounded-lg bg-purple-500/20 text-purple-300 font-mono">0%</span>
+                        </div>
+                        <input type="range" id="sliderInst" min="-60" max="50" value="0" step="1" class="w-full" oninput="runSimulation()">
+                        <div class="flex justify-between text-[10px] text-slate-500 font-semibold">
+                            <span>-60% (Recorte)</span>
+                            <span>0% (Base)</span>
+                            <span>+50% (Inyección)</span>
+                        </div>
+                    </div>
+
+                    <!-- Slider 5: Shock de Tasa Pasiva Promedio -->
+                    <div class="space-y-2 bg-slate-950/60 p-4 rounded-2xl border border-amber-500/30">
+                        <div class="flex justify-between items-center text-xs font-bold">
+                            <span class="text-amber-300">5. Ajuste Tasa Pasiva Promedio (%)</span>
+                            <span id="valSliderTasa" class="px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 font-mono">+0.00%</span>
+                        </div>
+                        <input type="range" id="sliderTasa" min="-1.5" max="4.0" value="0" step="0.25" class="w-full" oninput="runSimulation()">
+                        <div class="flex justify-between text-[10px] text-slate-500 font-semibold">
+                            <span>-1.50% (Abaratamiento)</span>
+                            <span>0.00%</span>
+                            <span>+4.00% (Guerra Tasas)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-800 text-[11px] text-slate-400 leading-relaxed">
+                    <strong class="text-emerald-400">Nota Metodológica:</strong> Los cálculos estiman el impacto directo sobre el pasivo exigible y el gasto financiero anualizado por intereses pasivos.
+                </div>
+            </div>
+
+            <!-- PANEL DE VISUALIZACIÓN GRÁFICA Y RESULTADOS (7 COLUMNAS) -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- Gráfico 1: Comparativa Base vs Simulado por Rubro -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                    <div class="mb-4 pb-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div>
+                            <h4 class="text-base font-extrabold text-slate-900">Impacto en la Estructura de Captaciones</h4>
+                            <p class="text-xs text-slate-500">Comparativa entre saldo real 2025 vs. escenario estresado/simulado (Mill. Bs.)</p>
+                        </div>
+                    </div>
+                    <div class="relative h-72 w-full">
+                        <canvas id="chartSimulacionBarras"></canvas>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 bg-slate-50/80 p-3.5 rounded-2xl text-xs text-slate-600 leading-relaxed">
+                        <strong class="text-slate-900 font-bold">Interpretación del Gráfico:</strong> Contrasta visualmente la brecha de liquidez entre el cierre real 2025 (barras azul oscuro) y el escenario proyectado (barras esmeralda). Permite identificar rápidamente qué rubros sufren mayor contracción o expansión ante un choque de mercado.
+                    </div>
+                </div>
+
+                <!-- Gráfico 2: Nueva Composición Porcentual del Fondeo & Termómetro de Liquidez -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Composición Simulado -->
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                        <div class="mb-3">
+                            <h4 class="text-sm font-extrabold text-slate-900">Nueva Mezcla de Fondeo</h4>
+                            <p class="text-[11px] text-slate-500">Participación porcentual proyectada</p>
+                        </div>
+                        <div class="relative h-56 w-full">
+                            <canvas id="chartSimulacionDonut"></canvas>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500 leading-snug">
+                            Refleja cómo se redistribuye el peso relativo de cada fuente de fondeo tras aplicar el escenario de estrés.
+                        </div>
+                    </div>
+
+                    <!-- Indicadores de Estrés y Cobertura -->
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col justify-between space-y-4">
+                        <div>
+                            <h4 class="text-sm font-extrabold text-slate-900">Indicadores de Estrés Bancario</h4>
+                            <p class="text-[11px] text-slate-500">Evaluación prudencial de riesgo de fondeo</p>
+                        </div>
+
+                        <div class="space-y-4">
+                            <!-- Indicador 1: Índice de Estabilidad de Fondeo -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1">
+                                    <span class="text-slate-700">Estabilidad de Fondeo (Ahorro + DPF)</span>
+                                    <span id="indEstabilidad" class="text-emerald-600">0.0%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                    <div id="barEstabilidad" class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: 75%;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Indicador 2: Exposición a Retiros a la Vista -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1">
+                                    <span class="text-slate-700">Volatilidad Exigible a la Vista (211)</span>
+                                    <span id="indVolatilidad" class="text-blue-600">0.0%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                    <div id="barVolatilidad" class="bg-blue-500 h-full rounded-full transition-all duration-300" style="width: 20%;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Indicador 3: Impacto en Margen Financiero -->
+                            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Variación Gasto por Intereses</span>
+                                <p id="indImpactoCosto" class="text-sm font-black text-slate-900">0,00 Mill. Bs. / año</p>
+                                <p id="indRecomendacion" class="text-[11px] text-slate-600 leading-snug">Sin presión adicional sobre el margen financiero.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- TABLA RESUMEN DE SIMULACIÓN -->
+        <section class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                    <h3 class="text-sm font-extrabold text-slate-900">Matriz Detallada de Resultados de Simulación</h3>
+                    <p class="text-xs text-slate-500">Comparación cuenta por cuenta en millones de Bolivianos (Bs.)</p>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 border-b border-slate-300 uppercase text-[10px] font-extrabold tracking-wider">
+                            <th class="py-3 px-4">COD.</th>
+                            <th class="py-3 px-4">RUBRO DE FONDEO</th>
+                            <th class="py-3 px-4 text-right">SALDO BASE 2025</th>
+                            <th class="py-3 px-4 text-right bg-emerald-50 text-emerald-950">SALDO SIMULADO</th>
+                            <th class="py-3 px-4 text-right bg-blue-50 text-blue-950">VARIACIÓN (Bs.)</th>
+                            <th class="py-3 px-4 text-right">IMPACTO (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="simTableBody" class="divide-y divide-slate-200">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="bg-gradient-to-r from-slate-950 via-blue-950 to-indigo-950 text-white border-t border-slate-800 mt-16 py-12 shadow-2xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center border-b border-white/10 pb-8">
+                <div class="flex items-center space-x-3.5">
+                    <div class="w-3.5 h-3.5 rounded-full bg-emerald-400 animate-ping"></div>
+                    <div>
+                        <p class="font-black text-sm tracking-wide text-white">Sistema Financiero</p>
+                        <p class="text-xs text-slate-300 mt-0.5">FUENTE: ASFI</p>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <span class="px-4 py-2 rounded-2xl bg-white/10 border border-white/15 text-emerald-300 text-xs font-bold shadow-inner inline-block">
+                        Simulador de Fondeo y Stress Testing
+                    </span>
+                </div>
+                <div class="text-right hidden md:block">
+                    <p class="text-xs font-bold text-slate-200">Cifras oficiales en Millones de Bolivianos (Bs.)</p>
+                    <p class="text-[11px] text-slate-400">Gestiones 2024 y 2025</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
+                <p class="font-medium">Desarrollado para la materia de Finanzas y Operaciones Bancarias.</p>
+                
+            </div>
+        </div>
+    </footer>
+
+    <!-- LÓGICA DE DATOS Y SIMULACIÓN FINANCIERA -->
+    <script>
+        const BANCOS = [
+            { sigla: 'BNB', nombre: 'BANCO NACIONAL DE BOLIVIA SA' },
+            { sigla: 'BUN', nombre: 'BANCO UNION SA' },
+            { sigla: 'BME', nombre: 'BANCO MERCANTIL SANTA CRUZ SA' },
+            { sigla: 'BIS', nombre: 'BANCO BISA' },
+            { sigla: 'BCR', nombre: 'BANCO DE CREDITO SA' },
+            { sigla: 'BGA', nombre: 'BANCO GANADERO SA' },
+            { sigla: 'BEC', nombre: 'BANCO ECONOMICO' },
+            { sigla: 'BSO', nombre: 'BANCO SOLIDARIO SA' },
+            { sigla: 'BNA', nombre: 'BANCO NACION ARGENTINA' },
+            { sigla: 'BIE', nombre: 'BANCO DE FOMENTO A INICIATIVAS ECONÓMICAS SA' },
+            { sigla: 'BFO', nombre: 'BANCO FORTALEZA SA' },
+            { sigla: 'BPR', nombre: 'BANCO PRODEM SA' },
+            { sigla: 'TS',  nombre: 'TOTAL BANCO MÚLTIPLES (SISTEMA)' }
+        ];
+
+        // Datos oficiales cierre 2025
+        const DATA_2025 = {
+            'BNB': { '211.00': 5381.6193, '212.00': 7821.0042, '213.00': 0.0727, '214.00': 424.1971, '215.00': 11648.7518, '218.00': 1499.2594, '220.00': 8.5747, '230.00': 4784.0075, '280.00': 1505.4803 },
+            'BUN': { '211.00': 6221.6126, '212.00': 17955.9201, '213.00': 0, '214.00': 695.2131, '215.00': 8741.4611, '218.00': 1044.6276, '220.00': 108.3358, '230.00': 5526.8789, '280.00': 9768.3914 },
+            'BME': { '211.00': 5761.42, '212.00': 10246.09, '213.00': 1.11, '214.00': 622.93, '215.00': 13739.57, '218.00': 1124.80, '220.00': 11.81, '230.00': 5845.68, '280.00': 2939.20 },
+            'BIS': { '211.00': 5116.57, '212.00': 4885.31, '213.00': 1.93, '214.00': 404.13, '215.00': 9044.86, '218.00': 2355.62, '220.00': 16.68, '230.00': 3373.26, '280.00': 1354.97 },
+            'BCR': { '211.00': 5642.82, '212.00': 5133.53, '213.00': 0.73, '214.00': 268.11, '215.00': 8503.86, '218.00': 1678.75, '220.00': 6.30, '230.00': 1543.79, '280.00': 1273.44 },
+            'BGA': { '211.00': 2980.80, '212.00': 5329.84, '213.00': 0.00, '214.00': 222.68, '215.00': 7083.31, '218.00': 1265.26, '220.00': 0.00, '230.00': 1720.17, '280.00': 433.42 },
+            'BEC': { '211.00': 1130.61, '212.00': 3011.09, '213.00': 0.30, '214.00': 211.96, '215.00': 6926.61, '218.00': 1393.90, '220.00': 2.35, '230.00': 1265.72, '280.00': 42.28 },
+            'BSO': { '211.00': 15.96, '212.00': 8871.71, '213.00': 1.06, '214.00': 122.86, '215.00': 7865.36, '218.00': 878.53, '220.00': 10.66, '230.00': 3074.02, '280.00': 1842.22 },
+            'BNA': { '211.00': 44.32, '212.00': 18.30, '213.00': 6.69, '214.00': 11.34, '215.00': 0.00, '218.00': 0.02, '220.00': 0.00, '230.00': 34.02, '280.00': 0.00 },
+            'BIE': { '211.00': 1110.05, '212.00': 5584.43, '213.00': 0.00, '214.00': 121.05, '215.00': 10729.80, '218.00': 893.12, '220.00': 4.54, '230.00': 3342.87, '280.00': 710.92 },
+            'BFO': { '211.00': 366.68, '212.00': 1029.39, '213.00': 6.48, '214.00': 82.60, '215.00': 2426.79, '218.00': 277.63, '220.00': 0.06, '230.00': 581.75, '280.00': 0.00 },
+            'BPR': { '211.00': 39.22, '212.00': 2632.42, '213.00': 0.03, '214.00': 245.66, '215.00': 5303.48, '218.00': 671.28, '220.00': 2.42, '230.00': 477.79, '280.00': 213.05 }
+        };
+
+        function getBankBase(sigla) {
+            let base = {};
+            if (sigla === 'TS') {
+                const keys = Object.keys(DATA_2025['BNB']);
+                keys.forEach(k => base[k] = 0);
+                Object.keys(DATA_2025).forEach(b => {
+                    keys.forEach(k => base[k] += (DATA_2025[b][k] || 0));
+                });
+            } else {
+                base = { ...DATA_2025[sigla] };
+            }
+            base['210.00'] = base['211.00'] + base['212.00'] + base['213.00'] + base['214.00'] + base['215.00'] + base['218.00'];
+            base['TOTAL'] = base['210.00'] + base['220.00'] + base['230.00'] + base['280.00'];
+            return base;
+        }
+
+        const fmtNum = (val) => {
+            if (val === null || val === undefined || isNaN(val)) return '0,00';
+            return val.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        };
+
+        let simCharts = {};
+
+        function initSimulator() {
+            const select = document.getElementById('bankSelect');
+            BANCOS.forEach(b => {
+                select.appendChild(new Option(`${b.sigla} - ${b.nombre}`, b.sigla));
+            });
+            select.value = 'BNB';
+            select.addEventListener('change', runSimulation);
+
+            runSimulation();
+        }
+
+        function applyPreset(type) {
+            const sVista = document.getElementById('sliderVista');
+            const sAhorro = document.getElementById('sliderAhorro');
+            const sDpf = document.getElementById('sliderDpf');
+            const sInst = document.getElementById('sliderInst');
+            const sTasa = document.getElementById('sliderTasa');
+
+            if (type === 'base') {
+                sVista.value = 0; sAhorro.value = 0; sDpf.value = 0; sInst.value = 0; sTasa.value = 0;
+            } else if (type === 'optimista') {
+                sVista.value = 12; sAhorro.value = 22; sDpf.value = 18; sInst.value = 10; sTasa.value = -0.25;
+            } else if (type === 'estres_liquidez') {
+                sVista.value = -25; sAhorro.value = -15; sDpf.value = -10; sInst.value = -20; sTasa.value = 1.75;
+            } else if (type === 'crisis_severa') {
+                sVista.value = -45; sAhorro.value = -35; sDpf.value = -30; sInst.value = -40; sTasa.value = 3.50;
+            }
+            runSimulation();
+        }
+
+        function runSimulation() {
+            const sigla = document.getElementById('bankSelect').value;
+            const bankObj = BANCOS.find(b => b.sigla === sigla);
+            const base = getBankBase(sigla);
+
+            const pVista = parseFloat(document.getElementById('sliderVista').value);
+            const pAhorro = parseFloat(document.getElementById('sliderAhorro').value);
+            const pDpf = parseFloat(document.getElementById('sliderDpf').value);
+            const pInst = parseFloat(document.getElementById('sliderInst').value);
+            const dTasa = parseFloat(document.getElementById('sliderTasa').value);
+
+            // Actualizar etiquetas de sliders
+            document.getElementById('valSliderVista').textContent = `${pVista > 0 ? '+' : ''}${pVista}%`;
+            document.getElementById('valSliderAhorro').textContent = `${pAhorro > 0 ? '+' : ''}${pAhorro}%`;
+            document.getElementById('valSliderDpf').textContent = `${pDpf > 0 ? '+' : ''}${pDpf}%`;
+            document.getElementById('valSliderInst').textContent = `${pInst > 0 ? '+' : ''}${pInst}%`;
+            document.getElementById('valSliderTasa').textContent = `${dTasa > 0 ? '+' : ''}${dTasa.toFixed(2)}%`;
+
+            // Calcular saldos simulados
+            const sim = {
+                '211.00': base['211.00'] * (1 + pVista / 100),
+                '212.00': base['212.00'] * (1 + pAhorro / 100),
+                '213.00': base['213.00'],
+                '214.00': base['214.00'],
+                '215.00': base['215.00'] * (1 + pDpf / 100),
+                '218.00': base['218.00'] * (1 + (dTasa * 0.15)),
+                '220.00': base['220.00'] * (1 + pInst / 100),
+                '230.00': base['230.00'] * (1 + pInst / 100),
+                '280.00': base['280.00'] * (1 + pInst / 100)
+            };
+
+            sim['210.00'] = sim['211.00'] + sim['212.00'] + sim['213.00'] + sim['214.00'] + sim['215.00'] + sim['218.00'];
+            sim['TOTAL'] = sim['210.00'] + sim['220.00'] + sim['230.00'] + sim['280.00'];
+
+            const diffTotal = sim['TOTAL'] - base['TOTAL'];
+            const pctTotal = base['TOTAL'] > 0 ? (diffTotal / base['TOTAL']) * 100 : 0;
+
+            // Costo financiero estimado (Tasa base promedio del sistema ~ 3.15%)
+            const tasaBase = 3.15;
+            const tasaSim = Math.max(0.5, tasaBase + dTasa);
+            const costoBase = base['TOTAL'] * (tasaBase / 100);
+            const costoSim = sim['TOTAL'] * (tasaSim / 100);
+            const diffCosto = costoSim - costoBase;
+
+            // Actualizar Banner y KPIs
+            document.getElementById('simBankTitle').textContent = bankObj.nombre;
+            document.getElementById('kpiBaseTotal').textContent = `${fmtNum(base['TOTAL'])} M`;
+            document.getElementById('kpiSimTotal').textContent = `${fmtNum(sim['TOTAL'])} M`;
+            
+            const diffEl = document.getElementById('kpiSimDiff');
+            diffEl.textContent = `${diffTotal >= 0 ? '+' : ''}${fmtNum(diffTotal)} M (${pctTotal >= 0 ? '+' : ''}${pctTotal.toFixed(2)}%)`;
+            diffEl.className = `text-[10px] font-bold mt-0.5 ${diffTotal >= 0 ? 'text-emerald-300' : 'text-rose-300'}`;
+
+            document.getElementById('kpiCostoEst').textContent = `${fmtNum(costoSim)} M`;
+            document.getElementById('kpiTasaMedia').textContent = `Tasa media: ${tasaSim.toFixed(2)}%`;
+
+            // Diagnóstico dinámico de estrés
+            const banner = document.getElementById('alertBanner');
+            const dot = document.getElementById('statusDot');
+            const badge = document.getElementById('statusBadge');
+            const diagText = document.getElementById('simDiagnosticText');
+
+            if (pctTotal <= -20) {
+                banner.className = 'bg-gradient-to-r from-rose-950 via-red-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-rose-500/50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 transition-all duration-300';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping';
+                badge.textContent = 'ALERTA CRÍTICA DE ESTRÉS • CONTRACCIÓN SEVERA DE LIQUIDEZ';
+                diagText.textContent = `Se proyecta una caída del ${Math.abs(pctTotal).toFixed(1)}% en el fondeo total. Se requiere activación inmediata de líneas de contingencia con el BCB y restricción en nuevas colocaciones de cartera.`;
+            } else if (pctTotal < -5 || dTasa >= 1.5) {
+                banner.className = 'bg-gradient-to-r from-amber-950 via-slate-900 to-indigo-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-amber-500/50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 transition-all duration-300';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping';
+                badge.textContent = 'PRECAUCIÓN PRUDENCIAL • PRESIÓN EN LIQUIDEZ O COSTO';
+                diagText.textContent = `El escenario muestra presión moderada sobre la captación o un encarecimiento del fondeo (+${dTasa.toFixed(2)}% en tasas). Se recomienda fidelizar ahorristas minoristas y escalonar vencimientos de DPF.`;
+            } else if (pctTotal > 8) {
+                banner.className = 'bg-gradient-to-r from-emerald-950 via-teal-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-emerald-400/50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 transition-all duration-300';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+                badge.textContent = 'ESCENARIO EXPANSIVO • ALTA CAPACIDAD DE INTERMEDIACIÓN';
+                diagText.textContent = `Excelente expansión proyectada del +${pctTotal.toFixed(1)}% en captaciones. La entidad cuenta con holgura de liquidez para expandir su cartera productiva y de vivienda de interés social.`;
+            } else {
+                banner.className = 'bg-gradient-to-r from-slate-900 via-blue-950 to-indigo-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-emerald-500/30 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 transition-all duration-300';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+                badge.textContent = 'ESCENARIO EQUILIBRADO • SOLVENCIA ÓPTIMA';
+                diagText.textContent = `El nivel de fondeo proyectado mantiene un respaldo sólido. Los depósitos a plazo fijo y cuentas de ahorro sostienen adecuadamente la estructura de pasivos.`;
+            }
+
+            // Indicadores prudenciales
+            const stabRatio = sim['TOTAL'] > 0 ? ((sim['212.00'] + sim['215.00']) / sim['TOTAL']) * 100 : 0;
+            const volRatio = sim['TOTAL'] > 0 ? (sim['211.00'] / sim['TOTAL']) * 100 : 0;
+
+            document.getElementById('indEstabilidad').textContent = `${stabRatio.toFixed(1)}%`;
+            document.getElementById('barEstabilidad').style.width = `${Math.min(100, stabRatio)}%`;
+
+            document.getElementById('indVolatilidad').textContent = `${volRatio.toFixed(1)}%`;
+            document.getElementById('barVolatilidad').style.width = `${Math.min(100, volRatio)}%`;
+
+            const impCostoEl = document.getElementById('indImpactoCosto');
+            impCostoEl.textContent = `${diffCosto >= 0 ? '+' : ''}${fmtNum(diffCosto)} Mill. Bs. / año`;
+            impCostoEl.className = `text-sm font-black ${diffCosto > 15 ? 'text-rose-600' : (diffCosto < 0 ? 'text-emerald-600' : 'text-slate-900')}`;
+            
+            document.getElementById('indRecomendacion').textContent = diffCosto > 15 
+                ? 'Alerta: El incremento en tasas pasivas reduce el margen financiero neto.'
+                : (diffCosto < -5 ? 'Favorable: Optimización del costo de fondeo mejora la rentabilidad.' : 'Costo financiero dentro de los parámetros presupuestados.');
+
+            updateSimCharts(base, sim);
+            updateSimTable(base, sim);
+        }
+
+        function updateSimCharts(base, sim) {
+            if (simCharts.bar) simCharts.bar.destroy();
+            if (simCharts.donut) simCharts.donut.destroy();
+
+            const createLinearGrad = (ctx, chartArea, cStart, cEnd) => {
+                const height = chartArea ? chartArea.bottom - chartArea.top : 300;
+                const grad = ctx.createLinearGradient(0, chartArea ? chartArea.bottom : height, 0, chartArea ? chartArea.top : 0);
+                grad.addColorStop(0, cStart);
+                grad.addColorStop(1, cEnd);
+                return grad;
+            };
+
+            const createRadialGrad = (ctx, chartArea, cInner, cOuter) => {
+                const width = chartArea ? chartArea.right - chartArea.left : 220;
+                const height = chartArea ? chartArea.bottom - chartArea.top : 220;
+                const centerX = chartArea ? chartArea.left + width / 2 : 110;
+                const centerY = chartArea ? chartArea.top + height / 2 : 110;
+                const radius = Math.min(width, height) / 2;
+                const grad = ctx.createRadialGradient(centerX, centerY, 10, centerX, centerY, Math.max(radius, 10));
+                grad.addColorStop(0, cInner);
+                grad.addColorStop(1, cOuter);
+                return grad;
+            };
+
+            const ctxBar = document.getElementById('chartSimulacionBarras').getContext('2d');
+            simCharts.bar = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: ['Vista (211)', 'Ahorros (212)', 'DPF Cta (215)', 'Bancos (230)', 'Emp. Púb (280)'],
+                    datasets: [
+                        {
+                            label: 'Base Real 2025',
+                            data: [base['211.00'], base['212.00'], base['215.00'], base['230.00'], base['280.00']],
+                            backgroundColor: function(context) {
+                                const {ctx, chartArea} = context.chart;
+                                if (!chartArea) return '#1e3a8a';
+                                return createLinearGrad(ctx, chartArea, '#1e3a8a', '#3b82f6');
+                            },
+                            borderRadius: 8,
+                            borderSkipped: false
+                        },
+                        {
+                            label: 'Escenario Simulado',
+                            data: [sim['211.00'], sim['212.00'], sim['215.00'], sim['230.00'], sim['280.00']],
+                            backgroundColor: function(context) {
+                                const {ctx, chartArea} = context.chart;
+                                if (!chartArea) return '#059669';
+                                return createLinearGrad(ctx, chartArea, '#047857', '#34d399');
+                            },
+                            borderRadius: 8,
+                            borderSkipped: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11, weight: '700' }, color: '#1e293b' } }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { size: 10, weight: '700' }, color: '#1e293b' } },
+                        y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } }
+                    }
+                }
+            });
+
+            const ctxDonut = document.getElementById('chartSimulacionDonut').getContext('2d');
+            const instTotal = sim['220.00'] + sim['230.00'] + sim['280.00'];
+            simCharts.donut = new Chart(ctxDonut, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Vista (211)', 'Ahorros (212)', 'DPF Cta (215)', 'Inst. y Otros'],
+                    datasets: [{
+                        data: [sim['211.00'], sim['212.00'], sim['215.00'], instTotal],
+                        backgroundColor: function(context) {
+                            const {ctx, chartArea} = context.chart;
+                            if (!chartArea) return ['#2563eb', '#059669', '#4f46e5', '#d97706'];
+                            return [
+                                createRadialGrad(ctx, chartArea, '#60a5fa', '#1d4ed8'),
+                                createRadialGrad(ctx, chartArea, '#34d399', '#047857'),
+                                createRadialGrad(ctx, chartArea, '#818cf8', '#3730a3'),
+                                createRadialGrad(ctx, chartArea, '#fbbf24', '#b45309')
+                            ];
+                        },
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10, weight: '700' }, color: '#1e293b' } }
+                    }
+                }
+            });
+        }
+
+        function updateSimTable(base, sim) {
+            const rows = [
+                { cod: 'TOTAL', name: 'TOTAL CAPTACIONES SIMULADAS', bold: true },
+                { cod: '210.00', name: 'OBLIGACIONES CON EL PÚBLICO', bold: true },
+                { cod: '211.00', name: 'Obligaciones con el público a la vista', bold: false },
+                { cod: '212.00', name: 'Obligaciones con el público por cuentas de ahorros', bold: false },
+                { cod: '215.00', name: 'Obligaciones a plazo fijo con anotación en cuenta', bold: false },
+                { cod: '218.00', name: 'Cargos devengados por pagar obligaciones con el público', bold: false },
+                { cod: '220.00', name: 'Obligaciones con instituciones fiscales', bold: false },
+                { cod: '230.00', name: 'Obligaciones con bancos y entidades de financiamiento', bold: false },
+                { cod: '280.00', name: 'Obligaciones con empresas públicas', bold: false }
+            ];
+
+            const tbody = document.getElementById('simTableBody');
+            tbody.innerHTML = '';
+
+            rows.forEach(r => {
+                const vBase = base[r.cod] || 0;
+                const vSim = sim[r.cod] || 0;
+                const diff = vSim - vBase;
+                const pct = vBase > 0 ? (diff / vBase) * 100 : 0;
+
+                const tr = document.createElement('tr');
+                if (r.cod === 'TOTAL') {
+                    tr.className = 'bg-blue-950 text-white font-extrabold';
+                } else if (r.bold) {
+                    tr.className = 'bg-blue-50 text-blue-950 font-bold';
+                } else {
+                    tr.className = 'bg-white text-slate-700 hover:bg-slate-50';
+                }
+
+                tr.innerHTML = `
+                    <td class="py-2.5 px-4 font-mono">${r.cod === 'TOTAL' ? '' : r.cod}</td>
+                    <td class="py-2.5 px-4">${r.name}</td>
+                    <td class="py-2.5 px-4 text-right font-mono">${fmtNum(vBase)}</td>
+                    <td class="py-2.5 px-4 text-right font-mono font-bold ${r.cod === 'TOTAL' ? 'text-emerald-300' : 'text-emerald-700 bg-emerald-50/40'}">${fmtNum(vSim)}</td>
+                    <td class="py-2.5 px-4 text-right font-mono ${diff >= 0 ? 'text-blue-600' : 'text-rose-600'} ${r.cod === 'TOTAL' ? '!text-white' : ''}">${diff >= 0 ? '+' : ''}${fmtNum(diff)}</td>
+                    <td class="py-2.5 px-4 text-right font-mono font-bold">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', initSimulator);
+    </script>
+</body>
+</html>
